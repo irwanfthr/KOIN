@@ -2,6 +2,8 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="theme-color" content="#0097B2">
   <title>KOIN - Kelas Online Informatika</title>
   <style>
     :root {
@@ -20,8 +22,22 @@
       --k-yellow: #D89E00;
       --k-green: #26890C;
     }
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: clip;
+      min-height: 100dvh;
+    }
     .hidden { display: none !important; }
     .no-select { user-select: none; -webkit-user-select: none; -moz-user-select: none; }
 
@@ -29,17 +45,18 @@
     header {
       background: var(--primary);
       color: #fff;
-      padding: 12px 20px;
+      padding: 12px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       box-shadow: 0 2px 8px rgba(0, 151, 178, 0.25);
       position: sticky;
       top: 0;
       z-index: 100;
+      flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-logo {
       background: #fff;
       color: var(--primary);
@@ -50,15 +67,18 @@
       align-items: center;
       justify-content: center;
       font-weight: 900;
-      font-size: 14px;
+      font-size: 13px;
       letter-spacing: -0.5px;
+      flex-shrink: 0;
     }
-    .brand-text h1 { margin: 0; font-size: 18px; line-height: 1.1; }
-    .brand-text small { opacity: 0.92; font-size: 11px; }
+    .brand-text { min-width: 0; }
+    .brand-text h1 { margin: 0; font-size: 18px; line-height: 1.15; }
+    .brand-text small { opacity: 0.92; font-size: 11px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav-user-info { font-size: 13px; font-weight: 600; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     /* Layout */
-    .container { max-width: 1040px; margin: 20px auto; padding: 0 16px 40px; }
+    .container { width: 100%; max-width: 1040px; margin: 20px auto; padding: 0 16px 40px; }
     .card {
       background: var(--card);
       border-radius: 12px;
@@ -66,12 +86,15 @@
       margin-bottom: 16px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
       border: 1px solid #E2E8F0;
+      min-width: 0;
+      max-width: 100%;
     }
+    .login-card { max-width: 420px; margin: 48px auto; padding: 28px; }
     .banner {
       background: linear-gradient(135deg, #0097B2, #006B80);
       color: #fff;
       border-radius: 14px;
-      padding: 24px;
+      padding: 22px;
       margin-bottom: 18px;
       display: flex;
       justify-content: space-between;
@@ -79,24 +102,31 @@
       flex-wrap: wrap;
       gap: 12px;
     }
-    .banner h2 { margin: 0 0 4px; font-size: 22px; }
-    .banner p { margin: 0; opacity: 0.9; font-size: 14px; }
+    .banner h2 { margin: 0 0 4px; font-size: 22px; line-height: 1.25; }
+    .banner p { margin: 0; opacity: 0.92; font-size: 14px; line-height: 1.4; }
 
     /* Buttons & Forms */
     .btn {
       background: var(--primary);
       color: #fff;
       border: none;
-      padding: 9px 15px;
+      padding: 10px 16px;
+      min-height: 40px;
       border-radius: 8px;
       cursor: pointer;
       font-weight: 600;
-      font-size: 13px;
-      transition: 0.15s;
+      font-size: 14px;
+      transition: background 0.15s, transform 0.08s;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
     .btn:hover { background: var(--primary-dark); }
+    .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
+    .btn-sm { padding: 7px 11px; min-height: 34px; font-size: 12.5px; border-radius: 7px; }
     .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
     .btn-outline:hover { background: var(--primary-soft); }
     .btn-danger { background: var(--danger); }
@@ -106,25 +136,105 @@
     .btn-warn { background: var(--warn); }
     .btn-white { background: #fff; color: var(--primary); }
     .btn-white:hover { background: #E6F6F9; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
 
-    label { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-top: 8px; }
+    label { font-size: 13px; font-weight: 600; color: var(--muted); display: block; margin-top: 8px; }
     input, select, textarea {
       width: 100%;
-      padding: 10px 12px;
+      padding: 11px 12px;
       margin: 4px 0 8px;
       border: 1px solid #CBD5E1;
       border-radius: 8px;
-      font-size: 14px;
+      font-size: 16px;
       background: #fff;
+      color: var(--text);
+      min-width: 0;
     }
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(0, 151, 178, 0.15);
     }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+
+    /* Kotak Upload & Gambar Soal */
+    .img-upload-box {
+      background: var(--primary-soft);
+      border: 1.5px dashed #7DC3D1;
+      border-radius: 10px;
+      padding: 14px;
+      margin: 6px 0 12px;
+    }
+    .img-upload-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .img-status {
+      font-size: 12.5px;
+      color: var(--primary-dark);
+      min-height: 16px;
+      margin: 4px 0;
+      font-weight: 600;
+    }
+    .img-preview-wrap {
+      background: #fff;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 8px;
+      text-align: center;
+    }
+    .img-preview-wrap img {
+      max-width: 100%;
+      max-height: 240px;
+      width: auto;
+      height: auto;
+      border-radius: 6px;
+      display: block;
+      margin: 0 auto;
+      cursor: zoom-in;
+      object-fit: contain;
+    }
+    .tbl-thumb {
+      width: 72px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #CBD5E1;
+      display: block;
+      margin-top: 6px;
+      cursor: zoom-in;
+      background: #F8FAFC;
+    }
+    .q-img-wrap {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 10px;
+      margin: 8px 0 14px;
+      text-align: center;
+    }
+    .q-img {
+      max-width: 100%;
+      max-height: 360px;
+      width: auto;
+      height: auto;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto;
+      cursor: zoom-in;
+      object-fit: contain;
+    }
+    .q-img-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
 
     /* Badges & KPIs */
     .badge {
@@ -135,6 +245,7 @@
       font-weight: 700;
       color: #fff;
       text-transform: uppercase;
+      letter-spacing: 0.2px;
     }
     .badge-tugas { background: var(--primary); }
     .badge-ujian { background: var(--danger); }
@@ -142,10 +253,10 @@
     .badge-warn { background: var(--warn); }
     .badge-gray { background: #64748B; }
 
-    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 12px 0 16px; }
-    .kpi { background: var(--primary-soft); border: 1px solid #BEE3EA; border-radius: 10px; padding: 14px; text-align: center; }
+    .kpi-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 12px 0 16px; }
+    .kpi { background: var(--primary-soft); border: 1px solid #BEE3EA; border-radius: 10px; padding: 14px 10px; text-align: center; }
     .kpi .num { font-size: 24px; font-weight: 800; color: var(--primary-dark); }
-    .kpi .lbl { font-size: 12px; color: var(--muted); }
+    .kpi .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
     /* Post Cards */
     .post-card {
@@ -157,7 +268,11 @@
       flex-wrap: wrap;
     }
     .post-card.ujian { border-left-color: var(--danger); }
-    .post-meta { font-size: 12px; color: var(--muted); margin-top: 6px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .post-body { flex: 1; min-width: 220px; }
+    .post-body h3 { margin: 8px 0 4px; font-size: 17px; line-height: 1.35; }
+    .post-meta { font-size: 12.5px; color: var(--muted); margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px 14px; }
+    .post-action { flex-shrink: 0; }
+    .post-done-box { text-align: right; }
 
     /* Quiz (Kahoot Style) */
     .watermark-layer {
@@ -173,18 +288,21 @@
       transform: rotate(-20deg) scale(1.25);
     }
     .watermark-item { font-size: 14px; font-weight: 800; color: #0F172A; white-space: nowrap; text-align: center; }
-    .progress-track { width: 100%; height: 8px; background: #E2E8F0; border-radius: 99px; overflow: hidden; margin-top: 10px; }
+    .quiz-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .quiz-timer-box { text-align: right; flex-shrink: 0; }
+    .progress-track { width: 100%; height: 8px; background: #E2E8F0; border-radius: 99px; overflow: hidden; margin-top: 12px; }
     .progress-fill { height: 100%; background: var(--primary); transition: width 0.25s; }
     .q-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
     .q-pill {
-      width: 34px; height: 34px; border-radius: 8px; border: 1px solid #CBD5E1;
-      background: #fff; font-weight: 700; font-size: 12px; cursor: pointer;
+      width: 36px; height: 36px; border-radius: 8px; border: 1px solid #CBD5E1;
+      background: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
+      touch-action: manipulation;
     }
     .q-pill.answered { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dark); }
     .q-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .kahoot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+    .kahoot-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
     .k-opt {
-      padding: 18px 16px;
+      padding: 16px;
       border: 3px solid transparent;
       border-radius: 10px;
       color: #fff;
@@ -196,8 +314,9 @@
       align-items: center;
       gap: 12px;
       transition: transform 0.12s, opacity 0.12s, box-shadow 0.12s;
-      min-height: 76px;
+      min-height: 72px;
       word-break: break-word;
+      touch-action: manipulation;
     }
     .k-opt:hover { transform: translateY(-2px); }
     .k-opt.A { background: var(--k-red); }
@@ -210,44 +329,170 @@
       width: 30px; height: 30px; flex-shrink: 0; border-radius: 6px;
       background: rgba(255, 255, 255, 0.24); display: flex; align-items: center; justify-content: center; font-weight: 900;
     }
+    .quiz-nav-footer { margin-top: 20px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .quiz-nav-right { display: flex; gap: 8px; }
 
     /* Tabs & Tables */
     .tab-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
     .tab-btn {
-      background: #fff; color: var(--text); border: 1px solid #CBD5E1;
-      padding: 9px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px;
+      background: #fff;
+      color: var(--text);
+      border: 1px solid #CBD5E1;
+      padding: 10px 14px;
+      min-height: 40px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      touch-action: manipulation;
     }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .table-wrap { overflow-x: auto; margin-top: 10px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border-bottom: 1px solid #E2E8F0; padding: 9px 10px; text-align: left; vertical-align: top; }
+    .scroll-hint { display: none; font-size: 11.5px; color: var(--muted); margin: 8px 0 4px; }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-top: 10px;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      background: #fff;
+    }
+    .table-wrap > p, .table-wrap > small { display: block; padding: 10px 12px; margin: 0; }
+    table { width: 100%; min-width: 580px; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid #E2E8F0; padding: 10px; text-align: left; vertical-align: top; }
     th { background: var(--primary-soft); color: var(--primary-dark); font-weight: 700; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
     tr:hover td { background: #F8FAFC; }
 
     /* Overlay & Modals */
     #lock-overlay {
-      position: fixed; inset: 0; background: rgba(153, 27, 27, 0.97); color: #fff;
-      display: flex; flex-direction: column; justify-content: center; align-items: center;
-      z-index: 9999; text-align: center; padding: 24px;
+      position: fixed;
+      inset: 0;
+      background: rgba(153, 27, 27, 0.97);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      text-align: center;
+      padding: 24px;
+      min-height: 100dvh;
     }
-    #lock-overlay h1 { font-size: 28px; margin: 0 0 8px; }
-    #lock-timer { font-size: 44px; font-weight: 900; margin: 16px 0; font-variant-numeric: tabular-nums; }
+    #lock-overlay h1 { font-size: 26px; margin: 0 0 8px; }
+    #lock-timer { font-size: 46px; font-weight: 900; margin: 16px 0; font-variant-numeric: tabular-nums; }
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
-      display: flex; justify-content: center; align-items: center; z-index: 900; padding: 16px;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 900;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-bg .card { max-height: 92dvh; overflow-y: auto; }
+    #modal-img-zoom {
+      background: rgba(15, 23, 42, 0.92);
+      z-index: 1150;
+      flex-direction: column;
+      gap: 14px;
+    }
+    #zoom-img-el {
+      max-width: 96vw;
+      max-height: 82dvh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
     }
     #toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: #0F172A; color: #fff; padding: 10px 18px; border-radius: 999px;
-      font-size: 13px; font-weight: 600; z-index: 1200; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
-      max-width: 92vw; text-align: center;
+      position: fixed;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0F172A;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      z-index: 1200;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      max-width: calc(100vw - 24px);
+      text-align: center;
     }
     #toast.err { background: var(--danger); }
     #toast.ok { background: var(--ok); }
 
+    /* ==================== RESPONSIF TABLET & HP ==================== */
     @media (max-width: 720px) {
-      .kahoot-grid, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
-      .kpi-row { grid-template-columns: 1fr 1fr; }
+      .container { margin: 14px auto; padding: 0 12px 36px; }
+      .card { padding: 16px; margin-bottom: 14px; }
+      .login-card { margin: 22px auto; padding: 22px 18px; }
+      .banner { padding: 18px 16px; }
+      .banner h2 { font-size: 19px; }
+      .banner .btn { width: 100%; }
+
+      header { padding: 10px 12px; gap: 8px; }
+      .brand-logo { width: 36px; height: 36px; font-size: 12px; }
+      .brand-text h1 { font-size: 16px; }
+      .nav-actions { width: 100%; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 8px; }
+      .nav-user-info { max-width: 100%; flex: 1 1 100%; font-size: 12.5px; }
+      .nav-actions .btn-sm { flex: 1; min-height: 36px; font-size: 13px; }
+
+      .kahoot-grid, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; gap: 8px; }
+      .kpi-row { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .kpi { padding: 12px 8px; }
+      .kpi .num { font-size: 21px; }
+
+      .post-card { flex-direction: column; align-items: stretch; gap: 12px; }
+      .post-body { min-width: 0; }
+      .post-action { width: 100%; }
+      .post-action .btn { width: 100%; min-height: 44px; }
+      .post-done-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        text-align: left;
+        background: var(--primary-soft);
+        padding: 10px 14px;
+        border-radius: 10px;
+      }
+
+      #quiz-question { font-size: 17px !important; min-height: 36px !important; }
+      .q-img { max-height: 260px; }
+      .k-opt { min-height: 60px; padding: 14px; font-size: 15px; }
+      .q-pill { width: 38px; height: 38px; font-size: 13px; }
+      .quiz-timer-box { width: 100%; display: flex; justify-content: space-between; align-items: center; padding-top: 6px; border-top: 1px solid #E2E8F0; }
+      .quiz-nav-footer { flex-direction: column; }
+      .quiz-nav-footer .btn, .quiz-nav-right .btn { width: 100%; min-height: 44px; }
+      .quiz-nav-right { width: 100%; }
+
+      .btn-row .btn, .img-upload-actions .btn { flex: 1; min-height: 42px; }
+      .btn { min-height: 44px; }
+
+      .tab-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 6px;
+        margin-bottom: 12px;
+        scrollbar-width: none;
+      }
+      .tab-bar::-webkit-scrollbar { display: none; }
+      .tab-btn { padding: 9px 13px; font-size: 13px; min-height: 40px; }
+
+      .scroll-hint { display: block; }
+      .watermark-layer { grid-template-columns: repeat(2, 1fr); gap: 28px; }
+      #lock-overlay h1 { font-size: 22px; }
+      #lock-timer { font-size: 40px; }
     }
   </style>
 </head>
@@ -262,7 +507,7 @@
     </div>
   </div>
   <div id="user-nav" class="nav-actions hidden">
-    <span id="nav-user-info" style="font-size:13px; font-weight:600;"></span>
+    <span id="nav-user-info" class="nav-user-info"></span>
     <button class="btn btn-white btn-sm" onclick="openPassModal()">Ganti Pass</button>
     <button class="btn btn-danger btn-sm" onclick="logout()">Keluar</button>
   </div>
@@ -270,11 +515,11 @@
 
 <!-- ==================== LOGIN ==================== -->
 <div class="container" id="view-login">
-  <div class="card" style="max-width:420px; margin:56px auto; padding:28px;">
+  <div class="card login-card">
     <div style="text-align:center; margin-bottom:20px;">
       <div style="display:inline-flex; background:var(--primary); color:#fff; padding:10px 20px; border-radius:12px; font-weight:900; font-size:20px; margin-bottom:8px;">KOIN</div>
-      <h2 style="margin:6px 0 4px; color:var(--primary-dark);">Kelas Online Informatika</h2>
-      <small style="color:var(--muted);">Siswa masuk menggunakan NISN sebagai Username dan Password awal.</small>
+      <h2 style="margin:6px 0 4px; color:var(--primary-dark); font-size:20px;">Kelas Online Informatika</h2>
+      <small style="color:var(--muted); font-size:13px;">Siswa masuk menggunakan NISN sebagai Username dan Password awal.</small>
     </div>
     <label for="login-nisn">NISN / Username</label>
     <input type="text" id="login-nisn" placeholder="Masukkan NISN atau username" autocomplete="username" onkeydown="if(event.key==='Enter') doLogin()">
@@ -294,7 +539,7 @@
     </div>
     <button class="btn btn-white" onclick="loadDashboard()">Muat Ulang</button>
   </div>
-  <h3 style="margin:0 0 12px; color:var(--primary-dark);">Daftar Tugas & Ujian</h3>
+  <h3 style="margin:0 0 12px; color:var(--primary-dark); font-size:17px;">Daftar Tugas & Ujian</h3>
   <div id="siswa-posts"></div>
 </div>
 
@@ -302,13 +547,13 @@
 <div class="container hidden no-select" id="view-quiz">
   <div id="quiz-watermark" class="watermark-layer hidden"></div>
   <div class="card" style="position:relative; z-index:60;">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-      <div>
-        <h3 id="quiz-title" style="margin:0; color:var(--primary-dark);"></h3>
+    <div class="quiz-top">
+      <div style="min-width:0; flex:1;">
+        <h3 id="quiz-title" style="margin:0; color:var(--primary-dark); font-size:18px;"></h3>
         <small id="quiz-meta" style="color:var(--muted);"></small>
       </div>
-      <div style="text-align:right;">
-        <div style="font-size:11px; color:var(--muted);">Sisa Waktu</div>
+      <div class="quiz-timer-box">
+        <div style="font-size:12px; color:var(--muted);">Sisa Waktu</div>
         <div id="quiz-timer" style="font-size:22px; font-weight:900; color:var(--primary-dark); font-variant-numeric:tabular-nums;">00:00</div>
       </div>
     </div>
@@ -317,11 +562,12 @@
 
   <div class="card" style="position:relative; z-index:60;">
     <div id="quiz-nav-pills" class="q-pills"></div>
-    <h3 id="quiz-question" style="min-height:64px; font-size:19px; line-height:1.45; margin:8px 0 12px; white-space:pre-wrap;"></h3>
+    <h3 id="quiz-question" style="min-height:40px; font-size:19px; line-height:1.45; margin:8px 0 10px; white-space:pre-wrap;"></h3>
+    <div id="quiz-question-img" class="q-img-wrap hidden"></div>
     <div id="quiz-options" class="kahoot-grid"></div>
-    <div style="margin-top:20px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+    <div class="quiz-nav-footer">
       <button id="btn-prev" class="btn btn-outline" onclick="prevQ()">Sebelumnya</button>
-      <div style="display:flex; gap:8px;">
+      <div class="quiz-nav-right">
         <button id="btn-next" class="btn" onclick="nextQ()">Berikutnya</button>
         <button id="btn-submit" class="btn btn-ok hidden" onclick="askSubmitQuiz()">Kumpulkan Jawaban</button>
       </div>
@@ -331,12 +577,12 @@
 
 <!-- ==================== HASIL QUIZ ==================== -->
 <div class="container hidden" id="view-result">
-  <div class="card" style="max-width:480px; margin:32px auto; text-align:center; padding:32px;">
+  <div class="card" style="max-width:480px; margin:28px auto; text-align:center; padding:28px 20px;">
     <div id="res-badge" style="margin-bottom:10px;"></div>
     <h2 style="margin:0 0 8px;">Pengerjaan Selesai!</h2>
     <div id="res-score" style="font-size:56px; font-weight:900; color:var(--primary); margin:10px 0;"></div>
-    <div id="res-detail" style="font-size:14px; color:var(--muted); margin-bottom:20px;"></div>
-    <button class="btn" onclick="backToSiswa()">Kembali ke Dashboard</button>
+    <div id="res-detail" style="font-size:14px; color:var(--muted); margin-bottom:20px; line-height:1.6;"></div>
+    <button class="btn" style="width:100%;" onclick="backToSiswa()">Kembali ke Dashboard</button>
   </div>
 </div>
 
@@ -345,7 +591,7 @@
   <div class="banner">
     <div>
       <h2>Panel Guru — KOIN</h2>
-      <p>Kelola tugas, ujian, bank soal, siswa, nilai per kelas, dan log pelanggaran.</p>
+      <p>Kelola tugas, ujian, bank soal (teks & gambar), siswa, nilai per kelas, dan log pelanggaran.</p>
     </div>
     <button class="btn btn-white" onclick="loadDashboard()">Sinkron Data</button>
   </div>
@@ -354,7 +600,7 @@
     <button class="tab-btn active" data-tab="tab-posts" onclick="showAdminTab('tab-posts', this)">Tugas & Ujian</button>
     <button class="tab-btn" data-tab="tab-soal" onclick="showAdminTab('tab-soal', this)">Bank Soal</button>
     <button class="tab-btn" data-tab="tab-users" onclick="showAdminTab('tab-users', this)">Data Siswa</button>
-    <button class="tab-btn" data-tab="tab-nilai" onclick="showAdminTab('tab-nilai', this)">Nilai & Progres Kelas</button>
+    <button class="tab-btn" data-tab="tab-nilai" onclick="showAdminTab('tab-nilai', this)">Nilai & Progres</button>
     <button class="tab-btn" data-tab="tab-log" onclick="showAdminTab('tab-log', this)">Pelanggaran <span id="log-active-count" class="badge badge-ujian" style="margin-left:4px;">0</span></button>
   </div>
 
@@ -397,10 +643,11 @@
     </div>
     <label>Deadline (khusus untuk potongan terlambat Tugas)</label>
     <input id="p-deadline" type="datetime-local">
-    <div style="margin-top:10px; display:flex; gap:8px;">
+    <div class="btn-row" style="margin-top:10px;">
       <button class="btn" onclick="adminSavePost()">Simpan Postingan</button>
       <button class="btn btn-outline" onclick="clearPostForm()">Bersihkan</button>
     </div>
+    <div class="scroll-hint">Geser tabel ke samping untuk melihat semua kolom →</div>
     <div class="table-wrap" id="admin-posts-table"></div>
   </div>
 
@@ -428,22 +675,43 @@
         </select>
       </div>
     </div>
-    <label>Pertanyaan</label>
-    <textarea id="s-tanya" rows="3" placeholder="Tulis pertanyaan pilihan ganda..."></textarea>
+
+    <label>Pertanyaan Teks <small style="font-weight:normal;">(boleh dikosongkan jika soal hanya berupa gambar)</small></label>
+    <textarea id="s-tanya" rows="3" placeholder="Tulis pertanyaan pilihan ganda atau instruksi singkat seperti 'Perhatikan gambar berikut!'"></textarea>
+
+    <!-- UPLOAD / LINK GAMBAR SOAL -->
+    <label>Gambar Soal (Opsional)</label>
+    <div class="img-upload-box">
+      <div class="img-upload-actions">
+        <button type="button" id="btn-pick-img" class="btn btn-sm" onclick="document.getElementById('s-img-file').click()">Upload Gambar (ke Drive)</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="clearSoalImage()">Hapus Gambar</button>
+        <input type="file" id="s-img-file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" onchange="onSelectSoalImage(this)">
+      </div>
+      <input id="s-img-url" placeholder="Atau tempel link gambar (Google Drive / https://...)" oninput="updateSoalImgPreview()">
+      <div id="s-img-status" class="img-status"></div>
+      <small style="color:var(--muted); display:block; font-size:12px;">Format PNG, JPG, WebP, atau GIF. Gambar besar otomatis dikompres agar cepat dibuka siswa di HP.</small>
+      <div id="s-img-preview-wrap" class="img-preview-wrap hidden">
+        <img id="s-img-preview" alt="Preview gambar soal" onerror="handleImgError(this)">
+        <div class="img-err-note hidden" style="color:var(--danger); font-size:12.5px; margin-top:6px;">
+          Preview gagal dimuat. Pastikan link gambar aktif &amp; jika dari Google Drive diset "Siapa saja yang memiliki link dapat melihat".
+        </div>
+      </div>
+    </div>
+
     <div class="grid-2">
       <div><label>Opsi A</label><input id="s-a" placeholder="Pilihan A"></div>
       <div><label>Opsi B</label><input id="s-b" placeholder="Pilihan B"></div>
       <div><label>Opsi C</label><input id="s-c" placeholder="Pilihan C"></div>
       <div><label>Opsi D</label><input id="s-d" placeholder="Pilihan D"></div>
     </div>
-    <div style="display:flex; gap:8px; margin-bottom:14px;">
-      <button class="btn" onclick="adminSaveSoal()">Simpan Soal</button>
+    <div class="btn-row" style="margin-bottom:14px;">
+      <button id="btn-save-soal" class="btn" onclick="adminSaveSoal()">Simpan Soal</button>
       <button class="btn btn-outline" onclick="clearSoalForm()">Bersihkan</button>
     </div>
 
     <details style="background:var(--bg); padding:10px 14px; border-radius:8px; margin-bottom:14px;">
-      <summary style="cursor:pointer; font-weight:700; color:var(--primary-dark);">Impor Banyak Soal dari Excel (Copy-Paste)</summary>
-      <small style="color:var(--muted);">Format per baris (pisahkan dengan TAB atau |): <code>kode_paket | tipe (tugas/ujian) | pertanyaan | opsi_a | opsi_b | opsi_c | opsi_d | kunci (A/B/C/D)</code></small>
+      <summary style="cursor:pointer; font-weight:700; color:var(--primary-dark); font-size:14px;">Impor Banyak Soal dari Excel (Copy-Paste)</summary>
+      <small style="color:var(--muted); display:block; margin-top:6px;">Format per baris (pisahkan dengan TAB atau |): <code>kode_paket | tipe | pertanyaan | opsi_a | opsi_b | opsi_c | opsi_d | kunci | link_gambar (opsional)</code></small>
       <textarea id="s-bulk" rows="4" placeholder="Tempel baris soal di sini..."></textarea>
       <button class="btn btn-sm" onclick="adminBulkSoal()">Impor Soal</button>
     </details>
@@ -462,6 +730,7 @@
         <input id="s-filter-kode" placeholder="Cari kode soal..." oninput="renderAdminSoal()">
       </div>
     </div>
+    <div class="scroll-hint">Geser tabel ke samping untuk melihat semua kolom →</div>
     <div class="table-wrap" id="admin-soal-table"></div>
   </div>
 
@@ -478,17 +747,17 @@
         <select id="u-role"><option value="siswa">Siswa</option><option value="admin">Admin (Guru)</option></select>
       </div>
     </div>
-    <label style="display:flex; align-items:center; gap:6px; font-weight:normal; margin-bottom:10px;">
-      <input type="checkbox" id="u-reset-pass" style="width:auto; margin:0;"> Reset password kembali ke NISN (saat edit)
+    <label style="display:flex; align-items:center; gap:8px; font-weight:normal; margin-bottom:10px;">
+      <input type="checkbox" id="u-reset-pass" style="width:18px; height:18px; margin:0;"> Reset password kembali ke NISN (saat edit)
     </label>
-    <div style="display:flex; gap:8px; margin-bottom:14px;">
+    <div class="btn-row" style="margin-bottom:14px;">
       <button class="btn" onclick="adminSaveUser()">Simpan User</button>
       <button class="btn btn-outline" onclick="clearUserForm()">Bersihkan</button>
     </div>
 
     <details style="background:var(--bg); padding:10px 14px; border-radius:8px; margin-bottom:14px;">
-      <summary style="cursor:pointer; font-weight:700; color:var(--primary-dark);">Impor Massal Siswa dari Excel (Copy-Paste)</summary>
-      <small style="color:var(--muted);">Format per baris (pisahkan dengan TAB, koma, atau |): <code>NISN | Nama Lengkap | Kelas</code>. Password awal otomatis = NISN.</small>
+      <summary style="cursor:pointer; font-weight:700; color:var(--primary-dark); font-size:14px;">Impor Massal Siswa dari Excel (Copy-Paste)</summary>
+      <small style="color:var(--muted); display:block; margin-top:6px;">Format per baris (pisahkan dengan TAB, koma, atau |): <code>NISN | Nama Lengkap | Kelas</code>. Password awal otomatis = NISN.</small>
       <textarea id="u-bulk" rows="4" placeholder="Tempel daftar siswa dari Excel di sini..."></textarea>
       <button class="btn btn-sm" onclick="adminBulkUsers()">Impor Siswa</button>
     </details>
@@ -503,12 +772,13 @@
         <input id="u-search" placeholder="Ketik nama atau NISN..." oninput="renderAdminUsers()">
       </div>
     </div>
+    <div class="scroll-hint">Geser tabel ke samping untuk melihat semua kolom →</div>
     <div class="table-wrap" id="admin-users-table"></div>
   </div>
 
   <!-- TAB NILAI & PROGRES PER KELAS -->
   <div id="tab-nilai" class="card admin-tab hidden">
-    <h3 style="margin-top:0;">Rekap Nilai & Progres Mengerjakan (Per Kelas)</h3>
+    <h3 style="margin-top:0;">Rekap Nilai & Progres Mengerjakan</h3>
     <div class="grid-3">
       <div>
         <label>Pilih Kelas</label>
@@ -523,8 +793,10 @@
       </div>
     </div>
     <div id="n-stats" class="kpi-row"></div>
+    <div class="scroll-hint">Geser tabel ke samping untuk melihat semua kolom →</div>
     <div class="table-wrap" id="admin-nilai-table"></div>
     <h4 style="margin:24px 0 6px; color:var(--muted);">Riwayat Nilai Lama (Setelah Reset)</h4>
+    <div class="scroll-hint">Geser tabel ke samping untuk melihat semua kolom →</div>
     <div class="table-wrap" id="admin-riwayat-table"></div>
   </div>
 
@@ -532,14 +804,15 @@
   <div id="tab-log" class="card admin-tab hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
       <h3 style="margin:0;">Log Pelanggaran Siswa</h3>
-      <label style="display:flex; align-items:center; gap:6px; margin:0;">
-        <input type="checkbox" id="log-auto-refresh" onchange="toggleLogAutoRefresh()" style="width:auto; margin:0;">
+      <label style="display:flex; align-items:center; gap:8px; margin:0; font-size:13px;">
+        <input type="checkbox" id="log-auto-refresh" onchange="toggleLogAutoRefresh()" style="width:18px; height:18px; margin:0;">
         Auto-refresh tiap 5 detik
       </label>
     </div>
-    <p style="font-size:12px; color:var(--muted); margin-top:6px;">
+    <p style="font-size:12.5px; color:var(--muted); margin-top:6px;">
       Menekan <strong>Hentikan / Batalkan</strong> langsung menghentikan jeda dan bunyi "TET" di layar siswa, namun catatan pelanggaran tetap tersimpan.
     </p>
+    <div class="scroll-hint">Geser tabel ke samping untuk melihat semua kolom →</div>
     <div class="table-wrap" id="admin-log-table"></div>
   </div>
 </div>
@@ -547,14 +820,21 @@
 <!-- ==================== OVERLAY PELANGGARAN ==================== -->
 <div id="lock-overlay" class="hidden">
   <h1 id="lock-title">PERINGATAN PELANGGARAN!</h1>
-  <p id="lock-msg" style="max-width:480px; line-height:1.5; font-size:16px;"></p>
+  <p id="lock-msg" style="max-width:480px; line-height:1.5; font-size:15px;"></p>
   <div id="lock-timer">00:00</div>
   <small id="lock-status-note" style="opacity:0.9;"></small>
 </div>
 
+<!-- ==================== MODAL ZOOM GAMBAR (IN-PAGE) ==================== -->
+<div id="modal-img-zoom" class="modal-bg hidden" onclick="if(event.target===this) closeImgZoom()">
+  <img id="zoom-img-el" alt="Gambar soal diperbesar" draggable="false" onerror="handleImgError(this)">
+  <div id="zoom-img-err" class="img-err-note hidden" style="color:#fff; font-size:14px;">Gambar gagal dimuat.</div>
+  <button class="btn btn-white" onclick="closeImgZoom()">Tutup Gambar</button>
+</div>
+
 <!-- ==================== MODAL GANTI PASSWORD ==================== -->
 <div id="modal-pass" class="modal-bg hidden">
-  <div class="card" style="width:100%; max-width:360px; margin:0;">
+  <div class="card" style="width:100%; max-width:380px; margin:0;">
     <h3 style="margin-top:0; color:var(--primary-dark);">Ganti Password</h3>
     <label>Password Lama</label>
     <input type="password" id="old-pass">
@@ -562,8 +842,8 @@
     <input type="password" id="new-pass">
     <label>Ulangi Password Baru</label>
     <input type="password" id="new-pass-confirm">
-    <p id="pass-err" style="color:var(--danger); font-size:12px; min-height:16px;"></p>
-    <div style="display:flex; gap:8px;">
+    <p id="pass-err" style="color:var(--danger); font-size:12.5px; min-height:16px;"></p>
+    <div class="btn-row">
       <button class="btn" onclick="doChangePass()">Simpan</button>
       <button class="btn btn-outline" onclick="closePassModal()">Batal</button>
     </div>
@@ -575,7 +855,7 @@
   <div class="card" style="width:100%; max-width:400px; margin:0;">
     <h3 id="confirm-title" style="margin-top:0; color:var(--primary-dark);">Konfirmasi</h3>
     <p id="confirm-msg" style="font-size:14px; color:var(--text); line-height:1.5;"></p>
-    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+    <div class="btn-row" style="justify-content:flex-end; margin-top:16px;">
       <button class="btn btn-outline" onclick="closeConfirm()">Batal</button>
       <button id="confirm-ok-btn" class="btn">Lanjutkan</button>
     </div>
@@ -593,15 +873,15 @@
   let activeQuiz = null, quizSoal = [], qIndex = 0, answers = {};
   let quizTimerInt = null, lockCdInt = null, lockPollInt = null, beepInt = null, logAutoInt = null, toastTimer = null;
   let audioCtx = null, isQuizActive = false, isLockedNow = false, isSubmitting = false, checkingLock = false;
+  let isUploadingSoalImg = false;
   let violationDebounce = false, antiCheatBound = false, quizGraceUntil = 0;
   let confirmCallback = null;
 
   const SHAPES = { A: '▲', B: '◆', C: '●', D: '■' };
 
-  // Jembatan komunikasi ke Apps Script lewat fetch() — jalan di /exec maupun file lokal
   async function callServer(action, args) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 20000);
+    const timer = setTimeout(() => controller.abort(), 30000);
     try {
       const res = await fetch(WEB_APP_URL, {
         method: 'POST',
@@ -624,7 +904,7 @@
       }
     } catch (err) {
       if (err && err.name === 'AbortError') {
-        throw new Error('Server tidak merespons (20 detik). Cek koneksi internet lalu coba lagi.');
+        throw new Error('Server tidak merespons (30 detik). Cek koneksi internet lalu coba lagi.');
       }
       if (err && (err.name === 'TypeError' || String(err.message).includes('Failed to fetch'))) {
         throw new Error('Gagal terhubung ke server. Pastikan: (1) internet aktif, (2) Who has access = Anyone, (3) sudah Deploy New version.');
@@ -644,6 +924,185 @@
       .replace(/'/g, '&#39;');
   }
 
+  // ================== HELPER GAMBAR ==================
+  function extractDriveIdClient(url) {
+    const s = String(url || '').trim();
+    if (!s) return '';
+    let m = s.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+    if (m) return m[1];
+    m = s.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?[^#]*\bid=([a-zA-Z0-9_-]+)/);
+    if (m) return m[1];
+    m = s.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+    if (m) return m[1];
+    return '';
+  }
+
+  function normalizeImgClient(url) {
+    const s = String(url || '').trim();
+    if (!s) return '';
+    const id = extractDriveIdClient(s);
+    if (id) return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1200';
+    return /^https?:\/\/.+/i.test(s) ? s : '';
+  }
+
+  function handleImgError(img) {
+    if (!img) return;
+    const step = Number(img.dataset.retry || '0');
+    const id = extractDriveIdClient(img.dataset.orig || img.src);
+    if (id && step === 0) {
+      img.dataset.retry = '1';
+      img.src = 'https://lh3.googleusercontent.com/d/' + id + '=w1200';
+      return;
+    }
+    if (id && step === 1) {
+      img.dataset.retry = '2';
+      img.src = 'https://drive.google.com/uc?export=view&id=' + id;
+      return;
+    }
+    img.style.display = 'none';
+    const note = img.nextElementSibling;
+    if (note && note.classList.contains('img-err-note')) {
+      note.classList.remove('hidden');
+    }
+  }
+
+  function openImgZoom(src, origSrc) {
+    if (!src) return;
+    const img = document.getElementById('zoom-img-el');
+    const errNote = document.getElementById('zoom-img-err');
+    errNote.classList.add('hidden');
+    img.style.display = 'block';
+    img.dataset.retry = '0';
+    img.dataset.orig = origSrc || src;
+    img.src = src;
+    document.getElementById('modal-img-zoom').classList.remove('hidden');
+  }
+
+  function closeImgZoom() {
+    document.getElementById('modal-img-zoom').classList.add('hidden');
+    const img = document.getElementById('zoom-img-el');
+    img.src = '';
+  }
+
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+      r.readAsDataURL(file);
+    });
+  }
+
+  async function prepareImagePayload(file) {
+    const allowed = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif'];
+    const fType = (file.type || '').toLowerCase();
+    if (!allowed.includes(fType)) {
+      throw new Error('Format file harus PNG, JPG, WebP, atau GIF.');
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      throw new Error('Ukuran file asli maksimal 10 MB.');
+    }
+    const dataUrl = await readFileAsDataUrl(file);
+    // File GIF atau file ringan (<= 450 KB) dikirim langsung agar ketajaman teks/animasi terjaga
+    if (fType === 'image/gif' || file.size <= 450 * 1024) {
+      return { base64: dataUrl.split(',')[1], mimeType: fType, fileName: file.name };
+    }
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 1280;
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (w > maxW) {
+          h = Math.round(h * (maxW / w));
+          w = maxW;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const outUrl = canvas.toDataURL('image/jpeg', 0.84);
+        const outName = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+        resolve({ base64: outUrl.split(',')[1], mimeType: 'image/jpeg', fileName: outName });
+      };
+      img.onerror = () => reject(new Error('File gambar tidak bisa diproses.'));
+      img.src = dataUrl;
+    });
+  }
+
+  async function onSelectSoalImage(input) {
+    const file = input && input.files && input.files[0];
+    if (!file) return;
+    const statusEl = document.getElementById('s-img-status');
+    const pickBtn = document.getElementById('btn-pick-img');
+    const saveBtn = document.getElementById('btn-save-soal');
+
+    isUploadingSoalImg = true;
+    pickBtn.disabled = true;
+    saveBtn.disabled = true;
+    statusEl.style.color = 'var(--primary-dark)';
+    statusEl.innerText = 'Menyiapkan & mengunggah gambar ke Google Drive...';
+
+    try {
+      const payload = await prepareImagePayload(file);
+      const res = await callServer('apiUploadSoalImage', [payload]);
+      if (!res || !res.ok) {
+        statusEl.style.color = 'var(--danger)';
+        statusEl.innerText = res ? res.msg : 'Gagal mengunggah gambar.';
+        showToast(statusEl.innerText, 'err');
+        return;
+      }
+      document.getElementById('s-img-url').value = res.url;
+      statusEl.style.color = 'var(--ok)';
+      statusEl.innerText = res.msg;
+      updateSoalImgPreview();
+      showToast('Gambar siap disimpan bersama soal.', 'ok');
+    } catch (err) {
+      statusEl.style.color = 'var(--danger)';
+      statusEl.innerText = err && err.message ? err.message : String(err);
+      showToast(statusEl.innerText, 'err');
+    } finally {
+      isUploadingSoalImg = false;
+      pickBtn.disabled = false;
+      saveBtn.disabled = false;
+      input.value = '';
+    }
+  }
+
+  function updateSoalImgPreview() {
+    const raw = document.getElementById('s-img-url').value.trim();
+    const wrap = document.getElementById('s-img-preview-wrap');
+    const img = document.getElementById('s-img-preview');
+    const errNote = wrap.querySelector('.img-err-note');
+    const norm = normalizeImgClient(raw);
+
+    if (!norm) {
+      img.src = '';
+      wrap.classList.add('hidden');
+      errNote.classList.add('hidden');
+      return;
+    }
+
+    errNote.classList.add('hidden');
+    img.style.display = 'block';
+    img.dataset.retry = '0';
+    img.dataset.orig = raw;
+    img.src = norm;
+    img.onclick = () => openImgZoom(img.currentSrc || img.src, raw);
+    wrap.classList.remove('hidden');
+  }
+
+  function clearSoalImage() {
+    document.getElementById('s-img-url').value = '';
+    document.getElementById('s-img-file').value = '';
+    document.getElementById('s-img-status').innerText = '';
+    updateSoalImgPreview();
+  }
+
+  // ================== UI UTIL ==================
   function showToast(msg, type) {
     const el = document.getElementById('toast');
     el.innerText = msg;
@@ -767,6 +1226,7 @@
     unbindAntiCheat();
     closeConfirm();
     closePassModal();
+    closeImgZoom();
     currentUser = null;
     activeQuiz = null;
     isQuizActive = false;
@@ -851,12 +1311,14 @@
       let actionHtml = '';
       if (p.done) {
         actionHtml =
-          '<div style="text-align:right;">' +
-            '<span class="badge badge-ok">Selesai</span>' +
-            '<div style="font-size:24px; font-weight:900; color:var(--primary-dark); margin-top:4px;">' + esc(p.skor_akhir) + '</div>' +
-            '<small style="color:var(--muted);">Benar ' + esc(p.benar) + '/' + esc(p.total_soal) +
-              (p.potongan_telat > 0 ? ' • Telat -' + esc(p.potongan_telat) : '') +
-            '</small>' +
+          '<div class="post-done-box">' +
+            '<div>' +
+              '<span class="badge badge-ok">Selesai</span>' +
+              '<div style="font-size:12px; color:var(--muted); margin-top:4px;">Benar ' + esc(p.benar) + '/' + esc(p.total_soal) +
+                (p.potongan_telat > 0 ? ' • Telat -' + esc(p.potongan_telat) : '') +
+              '</div>' +
+            '</div>' +
+            '<div style="font-size:26px; font-weight:900; color:var(--primary-dark);">' + esc(p.skor_akhir) + '</div>' +
           '</div>';
       } else if (isUjian && p.status !== 'buka') {
         actionHtml = '<span class="badge badge-gray">Belum Dibuka Guru</span>';
@@ -867,18 +1329,18 @@
       }
       return (
         '<div class="card post-card ' + (isUjian ? 'ujian' : '') + '">' +
-          '<div style="flex:1; min-width:220px;">' +
+          '<div class="post-body">' +
             '<span class="badge ' + (isUjian ? 'badge-ujian' : 'badge-tugas') + '">' + esc(p.tipe) + '</span> ' +
             (p.inProgress && !p.done ? '<span class="badge badge-warn">Berjalan</span>' : '') +
-            '<h3 style="margin:8px 0 4px;">' + esc(p.judul) + '</h3>' +
-            (p.deskripsi ? '<div style="font-size:13px; color:var(--text);">' + esc(p.deskripsi) + '</div>' : '') +
+            '<h3>' + esc(p.judul) + '</h3>' +
+            (p.deskripsi ? '<div style="font-size:13.5px; color:var(--text); line-height:1.45;">' + esc(p.deskripsi) + '</div>' : '') +
             '<div class="post-meta">' +
               '<span>Durasi: ' + esc(p.durasi_menit) + ' menit</span>' +
               '<span>Soal: ' + esc(p.jumlah_soal) + ' butir (acak per siswa)</span>' +
               (p.deadline ? '<span>Deadline: ' + esc(fmtDate(p.deadline)) + '</span>' : '') +
             '</div>' +
           '</div>' +
-          '<div>' + actionHtml + '</div>' +
+          '<div class="post-action">' + actionHtml + '</div>' +
         '</div>'
       );
     }).join('');
@@ -920,6 +1382,7 @@
 
       buildWatermark();
       renderQ();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
 
       let rem = Number(res.remainingSec);
       document.getElementById('quiz-timer').innerText = fmtTime(rem);
@@ -983,7 +1446,26 @@
 
   function renderQ() {
     const q = quizSoal[qIndex];
-    document.getElementById('quiz-question').innerText = (qIndex + 1) + '. ' + q.pertanyaan;
+    const qText = q.pertanyaan ? q.pertanyaan : (q.gambar_url ? 'Perhatikan gambar berikut!' : '');
+    document.getElementById('quiz-question').innerText = (qIndex + 1) + '. ' + qText;
+
+    const imgWrap = document.getElementById('quiz-question-img');
+    const normUrl = normalizeImgClient(q.gambar_url);
+    if (normUrl) {
+      imgWrap.innerHTML =
+        '<img class="q-img" draggable="false" src="' + esc(normUrl) + '" data-orig="' + esc(q.gambar_url) + '" alt="Gambar soal ' + (qIndex + 1) + '" onerror="handleImgError(this)">' +
+        '<div class="img-err-note hidden" style="color:var(--danger); font-size:13px; padding:12px;">Gambar gagal dimuat. Pastikan file gambar publik atau laporkan ke guru.</div>' +
+        '<div class="q-img-hint">Ketuk gambar untuk memperbesar</div>';
+      const imgEl = imgWrap.querySelector('img.q-img');
+      if (imgEl) {
+        imgEl.onclick = () => openImgZoom(imgEl.currentSrc || imgEl.src, q.gambar_url);
+      }
+      imgWrap.classList.remove('hidden');
+    } else {
+      imgWrap.innerHTML = '';
+      imgWrap.classList.add('hidden');
+    }
+
     const picked = answers[q.id_soal] || '';
     const optWrap = document.getElementById('quiz-options');
     optWrap.innerHTML = ['A', 'B', 'C', 'D'].map(k => {
@@ -1008,8 +1490,8 @@
     renderQuizNav();
   }
 
-  function nextQ() { if (qIndex < quizSoal.length - 1) { qIndex++; renderQ(); } }
-  function prevQ() { if (qIndex > 0) { qIndex--; renderQ(); } }
+  function nextQ() { if (qIndex < quizSoal.length - 1) { qIndex++; renderQ(); window.scrollTo({ top: 0, behavior: 'smooth' }); } }
+  function prevQ() { if (qIndex > 0) { qIndex--; renderQ(); window.scrollTo({ top: 0, behavior: 'smooth' }); } }
 
   function askSubmitQuiz() {
     const unanswered = quizSoal.filter(q => !answers[q.id_soal]).length;
@@ -1029,6 +1511,7 @@
     isQuizActive = false;
     clearAllTimers();
     unbindAntiCheat();
+    closeImgZoom();
     document.getElementById('lock-overlay').classList.add('hidden');
     document.getElementById('quiz-watermark').classList.add('hidden');
     showToast('Mengirim jawaban...', '');
@@ -1052,6 +1535,7 @@
         (res.potonganTelat > 0 ? 'Potongan Terlambat: <strong style="color:var(--danger);">-' + res.potonganTelat + '</strong><br>' : '') +
         'Nilai sudah tersimpan otomatis ke database.';
       activeQuiz = null;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       showErr(err);
     } finally {
@@ -1129,6 +1613,7 @@
 
   function activateLockOverlay(seconds) {
     isLockedNow = true;
+    closeImgZoom();
     const isUjian = activeQuiz && activeQuiz.tipe === 'ujian';
     document.getElementById('lock-overlay').classList.remove('hidden');
     document.getElementById('lock-title').innerText = isUjian ? 'PELANGGARAN UJIAN!' : 'PELANGGARAN TUGAS!';
@@ -1189,7 +1674,10 @@
     document.querySelectorAll('.admin-tab').forEach(t => t.classList.add('hidden'));
     document.getElementById(id).classList.remove('hidden');
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
+    if (btn) {
+      btn.classList.add('active');
+      if (btn.scrollIntoView) btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
     if (id === 'tab-log') toggleLogAutoRefresh();
     else clearInterval(logAutoInt);
   }
@@ -1328,12 +1816,18 @@
     }
     el.innerHTML =
       '<small style="color:var(--muted);">Menampilkan ' + list.length + ' soal</small>' +
-      '<table><tr><th>Kode</th><th>Jenis</th><th>Pertanyaan</th><th>Kunci</th><th>Aksi</th></tr>' +
-      list.map(s =>
-        '<tr>' +
+      '<table><tr><th>Kode</th><th>Jenis</th><th>Pertanyaan & Gambar</th><th>Kunci</th><th>Aksi</th></tr>' +
+      list.map(s => {
+        const imgUrl = normalizeImgClient(s.gambar_url);
+        const thumbHtml = imgUrl
+          ? '<img class="tbl-thumb" src="' + esc(imgUrl) + '" data-orig="' + esc(s.gambar_url) + '" alt="Thumb soal" onerror="handleImgError(this)">' +
+            '<span class="img-err-note hidden" style="color:var(--danger); font-size:11px;">[Gambar gagal dimuat]</span>'
+          : '';
+        const textHtml = s.pertanyaan ? esc(s.pertanyaan) : '<em style="color:var(--muted);">(Soal gambar)</em>';
+        return '<tr>' +
           '<td>' + esc(s.kode_paket || '-') + '</td>' +
           '<td><span class="badge ' + (s.tipe === 'ujian' ? 'badge-ujian' : 'badge-tugas') + '">' + esc(s.tipe) + '</span></td>' +
-          '<td>' + esc(s.pertanyaan) +
+          '<td>' + textHtml + thumbHtml +
             '<br><small style="color:var(--muted);">A: ' + esc(s.opsi_a) + ' | B: ' + esc(s.opsi_b) + ' | C: ' + esc(s.opsi_c) + ' | D: ' + esc(s.opsi_d) + '</small>' +
           '</td>' +
           '<td><strong>' + esc(s.kunci) + '</strong></td>' +
@@ -1341,9 +1835,12 @@
             '<button class="btn btn-sm btn-outline act-edit-soal" data-id="' + esc(s.id_soal) + '">Edit</button> ' +
             '<button class="btn btn-sm btn-danger act-del-soal" data-id="' + esc(s.id_soal) + '">Hapus</button>' +
           '</td>' +
-        '</tr>'
-      ).join('') + '</table>';
+        '</tr>';
+      }).join('') + '</table>';
 
+    el.querySelectorAll('img.tbl-thumb').forEach(img => {
+      img.onclick = () => openImgZoom(img.currentSrc || img.src, img.dataset.orig);
+    });
     el.querySelectorAll('.act-edit-soal').forEach(b => { b.onclick = () => editSoal(b.dataset.id); });
     el.querySelectorAll('.act-del-soal').forEach(b => {
       b.onclick = () => openConfirm('Hapus Soal?', 'Soal akan dihapus permanen dari database.', async () => {
@@ -1355,34 +1852,49 @@
       }, 'Hapus', 'btn-danger');
     });
   }
+
   function clearSoalForm() {
     ['s-id', 's-kode', 's-tanya', 's-a', 's-b', 's-c', 's-d'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('s-tipe').value = 'tugas';
     document.getElementById('s-kunci').value = 'A';
+    clearSoalImage();
     document.getElementById('s-form-title').innerText = 'Tambah / Edit Soal';
   }
+
   function editSoal(id) {
     const s = adminData.soal.find(x => String(x.id_soal) === String(id));
     if (!s) return;
     document.getElementById('s-id').value = s.id_soal;
     document.getElementById('s-kode').value = s.kode_paket || '';
     document.getElementById('s-tipe').value = s.tipe;
-    document.getElementById('s-tanya').value = s.pertanyaan;
-    document.getElementById('s-a').value = s.opsi_a;
-    document.getElementById('s-b').value = s.opsi_b;
-    document.getElementById('s-c').value = s.opsi_c;
-    document.getElementById('s-d').value = s.opsi_d;
+    document.getElementById('s-tanya').value = s.pertanyaan || '';
+    document.getElementById('s-img-url').value = s.gambar_url || '';
+    document.getElementById('s-img-file').value = '';
+    document.getElementById('s-img-status').innerText = '';
+    updateSoalImgPreview();
+    document.getElementById('s-a').value = s.opsi_a || '';
+    document.getElementById('s-b').value = s.opsi_b || '';
+    document.getElementById('s-c').value = s.opsi_c || '';
+    document.getElementById('s-d').value = s.opsi_d || '';
     document.getElementById('s-kunci').value = String(s.kunci).toUpperCase();
     document.getElementById('s-form-title').innerText = 'Edit Soal (' + s.id_soal + ')';
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+
   async function adminSaveSoal() {
+    if (isUploadingSoalImg) {
+      showToast('Tunggu sebentar, gambar masih diunggah...', 'err');
+      return;
+    }
+    const saveBtn = document.getElementById('btn-save-soal');
+    saveBtn.disabled = true;
     try {
       const res = await callServer('apiSaveSoal', [{
         id_soal: document.getElementById('s-id').value,
         kode_paket: document.getElementById('s-kode').value,
         tipe: document.getElementById('s-tipe').value,
         pertanyaan: document.getElementById('s-tanya').value,
+        gambar_url: document.getElementById('s-img-url').value.trim(),
         opsi_a: document.getElementById('s-a').value,
         opsi_b: document.getElementById('s-b').value,
         opsi_c: document.getElementById('s-c').value,
@@ -1391,8 +1903,13 @@
       }]);
       showToast(res.msg, res.ok ? 'ok' : 'err');
       if (res.ok) { clearSoalForm(); loadDashboard(); }
-    } catch (err) { showErr(err); }
+    } catch (err) {
+      showErr(err);
+    } finally {
+      saveBtn.disabled = false;
+    }
   }
+
   async function adminBulkSoal() {
     const raw = document.getElementById('s-bulk').value.trim();
     if (!raw) return;
@@ -1400,7 +1917,8 @@
       const parts = line.includes('\t') ? line.split('\t') : line.split('|');
       return {
         kode_paket: parts[0], tipe: parts[1], pertanyaan: parts[2],
-        opsi_a: parts[3], opsi_b: parts[4], opsi_c: parts[5], opsi_d: parts[6], kunci: parts[7]
+        opsi_a: parts[3], opsi_b: parts[4], opsi_c: parts[5], opsi_d: parts[6],
+        kunci: parts[7], gambar_url: parts[8] || ''
       };
     });
     try {
@@ -1549,7 +2067,7 @@
       const filtered = aktifNilai.filter(n => !fk || n.kelas === fk);
       statsEl.innerHTML = '';
       tblEl.innerHTML =
-        '<p style="font-size:12px; color:var(--muted);">Pilih salah satu postingan di atas untuk melihat daftar siswa yang sudah dan belum mengerjakan per kelas.</p>' +
+        '<p style="font-size:12.5px; color:var(--muted);">Pilih salah satu postingan di atas untuk melihat daftar siswa yang sudah dan belum mengerjakan per kelas.</p>' +
         '<table><tr><th>Kelas</th><th>Nama</th><th>Postingan</th><th>Benar</th><th>Awal</th><th>Telat</th><th>Akhir</th><th>Waktu</th><th>Aksi</th></tr>' +
         (filtered.map(n =>
           '<tr><td>' + esc(n.kelas) + '</td><td>' + esc(n.nama) + '</td><td>' + esc(n.judul_post) + '</td>' +
@@ -1581,7 +2099,7 @@
           '<td>' + esc(r.skor_akhir) + '</td><td>' + esc(fmtDate(r.timestamp)) + '</td>' +
           '<td><span class="badge badge-gray">' + esc(r.status_aktif) + '</span></td></tr>'
         ).join('') + '</table>'
-      : '<p style="font-size:12px; color:var(--muted);">Belum ada riwayat nilai reset.</p>';
+      : '<p style="font-size:12.5px; color:var(--muted);">Belum ada riwayat nilai reset.</p>';
   }
 
   function exportNilaiCSV() {
