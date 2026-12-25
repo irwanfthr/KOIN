@@ -167,20 +167,8 @@
       padding: 14px;
       margin: 6px 0 12px;
     }
-    .img-upload-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-    .img-status {
-      font-size: 12.5px;
-      color: var(--primary-dark);
-      min-height: 16px;
-      margin: 4px 0;
-      font-weight: 600;
-    }
+    .img-upload-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+    .img-status { font-size: 12.5px; color: var(--primary-dark); min-height: 16px; margin: 4px 0; font-weight: 600; }
     .img-preview-wrap {
       background: #fff;
       border: 1px solid #CBD5E1;
@@ -230,11 +218,7 @@
       cursor: zoom-in;
       object-fit: contain;
     }
-    .q-img-hint {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 6px;
-    }
+    .q-img-hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
 
     /* Badges & KPIs */
     .badge {
@@ -360,7 +344,7 @@
       background: #fff;
     }
     .table-wrap > p, .table-wrap > small { display: block; padding: 10px 12px; margin: 0; }
-    table { width: 100%; min-width: 580px; border-collapse: collapse; font-size: 13px; }
+    table { width: 100%; min-width: 600px; border-collapse: collapse; font-size: 13px; }
     th, td { border-bottom: 1px solid #E2E8F0; padding: 10px; text-align: left; vertical-align: top; }
     th { background: var(--primary-soft); color: var(--primary-dark); font-weight: 700; white-space: nowrap; }
     tr:last-child td { border-bottom: none; }
@@ -626,7 +610,7 @@
     <div class="grid-4">
       <div>
         <label>Kode Soal (tersembunyi dari siswa)</label>
-        <input id="p-kode" placeholder="Mis: PKT-A (kosong = semua)">
+        <input id="p-kode" placeholder="Mis: A atau PKT-A (kosong = semua)">
       </div>
       <div>
         <label>Kelas Target</label>
@@ -637,8 +621,8 @@
         <input id="p-durasi" type="number" min="1" value="30">
       </div>
       <div>
-        <label>Jumlah Soal Acak / Siswa</label>
-        <input id="p-jumlah" type="number" min="1" value="10">
+        <label>Jumlah Soal (0 = semua cocok)</label>
+        <input id="p-jumlah" type="number" min="0" value="0">
       </div>
     </div>
     <label>Deadline (khusus untuk potongan terlambat Tugas)</label>
@@ -658,7 +642,7 @@
     <div class="grid-3">
       <div>
         <label>Kode Soal (rahasia di siswa)</label>
-        <input id="s-kode" placeholder="Mis: PKT-A">
+        <input id="s-kode" placeholder="Mis: A atau PKT-A">
       </div>
       <div>
         <label>Jenis Soal</label>
@@ -706,6 +690,7 @@
     </div>
     <div class="btn-row" style="margin-bottom:14px;">
       <button id="btn-save-soal" class="btn" onclick="adminSaveSoal()">Simpan Soal</button>
+      <button id="btn-save-soal-new" class="btn btn-ok hidden" onclick="saveAsNewSoal()">Simpan sebagai Soal Baru</button>
       <button class="btn btn-outline" onclick="clearSoalForm()">Bersihkan</button>
     </div>
 
@@ -924,6 +909,13 @@
       .replace(/'/g, '&#39;');
   }
 
+  function matchKodeClient(postKode, soalKode) {
+    const pk = String(postKode || '').trim().toUpperCase();
+    if (!pk) return true;
+    const sk = String(soalKode || '').trim().toUpperCase();
+    return pk.split(',').map(s => s.trim()).filter(Boolean).includes(sk);
+  }
+
   // ================== HELPER GAMBAR ==================
   function extractDriveIdClient(url) {
     const s = String(url || '').trim();
@@ -980,8 +972,7 @@
 
   function closeImgZoom() {
     document.getElementById('modal-img-zoom').classList.add('hidden');
-    const img = document.getElementById('zoom-img-el');
-    img.src = '';
+    document.getElementById('zoom-img-el').src = '';
   }
 
   function readFileAsDataUrl(file) {
@@ -1003,7 +994,6 @@
       throw new Error('Ukuran file asli maksimal 10 MB.');
     }
     const dataUrl = await readFileAsDataUrl(file);
-    // File GIF atau file ringan (<= 450 KB) dikirim langsung agar ketajaman teks/animasi terjaga
     if (fType === 'image/gif' || file.size <= 450 * 1024) {
       return { base64: dataUrl.split(',')[1], mimeType: fType, fileName: file.name };
     }
@@ -1039,10 +1029,12 @@
     const statusEl = document.getElementById('s-img-status');
     const pickBtn = document.getElementById('btn-pick-img');
     const saveBtn = document.getElementById('btn-save-soal');
+    const saveNewBtn = document.getElementById('btn-save-soal-new');
 
     isUploadingSoalImg = true;
     pickBtn.disabled = true;
     saveBtn.disabled = true;
+    saveNewBtn.disabled = true;
     statusEl.style.color = 'var(--primary-dark)';
     statusEl.innerText = 'Menyiapkan & mengunggah gambar ke Google Drive...';
 
@@ -1068,6 +1060,7 @@
       isUploadingSoalImg = false;
       pickBtn.disabled = false;
       saveBtn.disabled = false;
+      saveNewBtn.disabled = false;
       input.value = '';
     }
   }
@@ -1716,24 +1709,44 @@
       return;
     }
     el.innerHTML =
-      '<table><tr><th>Judul</th><th>Tipe</th><th>Kode Soal (Admin)</th><th>Kelas</th><th>Durasi / Jml</th><th>Status</th><th>Aksi</th></tr>' +
-      adminData.posts.map(p =>
-        '<tr>' +
+      '<table><tr><th>Judul</th><th>Tipe</th><th>Kode Soal (Admin)</th><th>Kelas</th><th>Durasi / Soal Cocok</th><th>Status</th><th>Aksi</th></tr>' +
+      adminData.posts.map(p => {
+        const tipePost = String(p.tipe).toLowerCase();
+        const cocokCount = adminData.soal.filter(s =>
+          String(s.tipe).toLowerCase() === tipePost && matchKodeClient(p.kode_paket, s.kode_paket)
+        ).length;
+        const hasKode = String(p.kode_paket || '').trim() !== '';
+        const otherTipe = tipePost === 'ujian' ? 'tugas' : 'ujian';
+        const bedaTipeCount = hasKode
+          ? adminData.soal.filter(s =>
+              String(s.tipe).toLowerCase() === otherTipe && matchKodeClient(p.kode_paket, s.kode_paket)
+            ).length
+          : 0;
+        const reqJml = Number(p.jumlah_soal) || 0;
+        const ambilJml = reqJml > 0 ? Math.min(cocokCount, reqJml) : cocokCount;
+        const jmlInfo = reqJml > 0
+          ? 'Ambil ' + ambilJml + ' dari ' + cocokCount + ' soal'
+          : 'Semua (' + cocokCount + ' soal)';
+        const warnHtml =
+          (cocokCount === 0 ? '<br><span class="badge badge-ujian" style="margin-top:4px;">0 soal cocok</span>' : '') +
+          (bedaTipeCount > 0 ? '<br><span class="badge badge-warn" style="margin-top:4px;">+' + bedaTipeCount + ' soal kode ini bertipe ' + otherTipe.toUpperCase() + '</span>' : '');
+
+        return '<tr>' +
           '<td><strong>' + esc(p.judul) + '</strong>' +
             (p.deadline ? '<br><small style="color:var(--muted);">DL: ' + esc(fmtDate(p.deadline)) + '</small>' : '') +
           '</td>' +
-          '<td><span class="badge ' + (p.tipe === 'ujian' ? 'badge-ujian' : 'badge-tugas') + '">' + esc(p.tipe) + '</span></td>' +
-          '<td>' + esc(p.kode_paket || 'Semua') + '</td>' +
+          '<td><span class="badge ' + (tipePost === 'ujian' ? 'badge-ujian' : 'badge-tugas') + '">' + esc(p.tipe) + '</span></td>' +
+          '<td>' + esc(p.kode_paket || 'Semua') + warnHtml + '</td>' +
           '<td>' + esc(p.kelas_target) + '</td>' +
-          '<td>' + esc(p.durasi_menit) + ' mnt / ' + esc(p.jumlah_soal) + ' soal</td>' +
+          '<td>' + esc(p.durasi_menit) + ' mnt<br><small style="color:var(--muted);">' + esc(jmlInfo) + '</small></td>' +
           '<td><span class="badge ' + (p.status === 'buka' ? 'badge-ok' : 'badge-gray') + '">' + esc(p.status) + '</span></td>' +
           '<td style="white-space:nowrap;">' +
             '<button class="btn btn-sm ' + (p.status === 'buka' ? 'btn-warn' : 'btn-ok') + ' act-toggle-post" data-id="' + esc(p.id_post) + '" data-next="' + (p.status === 'buka' ? 'tutup' : 'buka') + '">' + (p.status === 'buka' ? 'Tutup' : 'Buka') + '</button> ' +
             '<button class="btn btn-sm btn-outline act-edit-post" data-id="' + esc(p.id_post) + '">Edit</button> ' +
             '<button class="btn btn-sm btn-danger act-del-post" data-id="' + esc(p.id_post) + '">Hapus</button>' +
           '</td>' +
-        '</tr>'
-      ).join('') + '</table>';
+        '</tr>';
+      }).join('') + '</table>';
 
     el.querySelectorAll('.act-toggle-post').forEach(b => {
       b.onclick = async () => {
@@ -1759,7 +1772,7 @@
     ['p-id', 'p-judul', 'p-desc', 'p-kode', 'p-kelas', 'p-deadline'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('p-tipe').value = 'tugas';
     document.getElementById('p-durasi').value = 30;
-    document.getElementById('p-jumlah').value = 10;
+    document.getElementById('p-jumlah').value = 0;
     document.getElementById('p-form-title').innerText = 'Buat Postingan Tugas / Ujian';
   }
   function editPost(id) {
@@ -1772,7 +1785,7 @@
     document.getElementById('p-kode').value = p.kode_paket || '';
     document.getElementById('p-kelas').value = p.kelas_target || 'SEMUA';
     document.getElementById('p-durasi').value = p.durasi_menit || 30;
-    document.getElementById('p-jumlah').value = p.jumlah_soal || 10;
+    document.getElementById('p-jumlah').value = p.jumlah_soal !== '' && p.jumlah_soal !== undefined ? p.jumlah_soal : 0;
     if (p.deadline) {
       const d = new Date(p.deadline);
       if (!isNaN(d.getTime())) {
@@ -1816,7 +1829,7 @@
     }
     el.innerHTML =
       '<small style="color:var(--muted);">Menampilkan ' + list.length + ' soal</small>' +
-      '<table><tr><th>Kode</th><th>Jenis</th><th>Pertanyaan & Gambar</th><th>Kunci</th><th>Aksi</th></tr>' +
+      '<table><tr><th>Kode & ID</th><th>Jenis</th><th>Pertanyaan & Gambar</th><th>Kunci</th><th>Aksi</th></tr>' +
       list.map(s => {
         const imgUrl = normalizeImgClient(s.gambar_url);
         const thumbHtml = imgUrl
@@ -1825,7 +1838,7 @@
           : '';
         const textHtml = s.pertanyaan ? esc(s.pertanyaan) : '<em style="color:var(--muted);">(Soal gambar)</em>';
         return '<tr>' +
-          '<td>' + esc(s.kode_paket || '-') + '</td>' +
+          '<td><strong>' + esc(s.kode_paket || '-') + '</strong><br><small style="color:var(--muted); font-size:11px;">' + esc(s.id_soal) + '</small></td>' +
           '<td><span class="badge ' + (s.tipe === 'ujian' ? 'badge-ujian' : 'badge-tugas') + '">' + esc(s.tipe) + '</span></td>' +
           '<td>' + textHtml + thumbHtml +
             '<br><small style="color:var(--muted);">A: ' + esc(s.opsi_a) + ' | B: ' + esc(s.opsi_b) + ' | C: ' + esc(s.opsi_c) + ' | D: ' + esc(s.opsi_d) + '</small>' +
@@ -1859,6 +1872,8 @@
     document.getElementById('s-kunci').value = 'A';
     clearSoalImage();
     document.getElementById('s-form-title').innerText = 'Tambah / Edit Soal';
+    document.getElementById('btn-save-soal').innerText = 'Simpan Soal';
+    document.getElementById('btn-save-soal-new').classList.add('hidden');
   }
 
   function editSoal(id) {
@@ -1878,7 +1893,14 @@
     document.getElementById('s-d').value = s.opsi_d || '';
     document.getElementById('s-kunci').value = String(s.kunci).toUpperCase();
     document.getElementById('s-form-title').innerText = 'Edit Soal (' + s.id_soal + ')';
+    document.getElementById('btn-save-soal').innerText = 'Simpan Perubahan';
+    document.getElementById('btn-save-soal-new').classList.remove('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function saveAsNewSoal() {
+    document.getElementById('s-id').value = '';
+    adminSaveSoal();
   }
 
   async function adminSaveSoal() {
@@ -1887,7 +1909,9 @@
       return;
     }
     const saveBtn = document.getElementById('btn-save-soal');
+    const saveNewBtn = document.getElementById('btn-save-soal-new');
     saveBtn.disabled = true;
+    saveNewBtn.disabled = true;
     try {
       const res = await callServer('apiSaveSoal', [{
         id_soal: document.getElementById('s-id').value,
@@ -1907,6 +1931,7 @@
       showErr(err);
     } finally {
       saveBtn.disabled = false;
+      saveNewBtn.disabled = false;
     }
   }
 
