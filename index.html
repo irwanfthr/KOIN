@@ -147,7 +147,7 @@
     .kpi .num { font-size: 24px; font-weight: 800; color: var(--primary-dark); }
     .kpi .lbl { font-size: 12px; color: var(--muted); }
 
-    /* Post Cards (Google Classroom Style) */
+    /* Post Cards */
     .post-card {
       display: flex;
       justify-content: space-between;
@@ -585,15 +585,55 @@
 <div id="toast" class="hidden"></div>
 
 <script>
+  // URL Web App Apps Script (ganti HANYA jika kamu membuat deployment baru dengan URL berbeda)
+  const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwjKgmbq4_R6Xs9WToJvNm10hKDgu-__V3K9mCniFWNaBzMB6GBns9Y9t9hJNbMyj-7/exec';
+
   let currentUser = null;
   let adminData = { posts: [], users: [], soal: [], nilai: [], sesi: [], logs: [] };
   let activeQuiz = null, quizSoal = [], qIndex = 0, answers = {};
   let quizTimerInt = null, lockCdInt = null, lockPollInt = null, beepInt = null, logAutoInt = null, toastTimer = null;
-  let audioCtx = null, isQuizActive = false, isLockedNow = false, isSubmitting = false;
+  let audioCtx = null, isQuizActive = false, isLockedNow = false, isSubmitting = false, checkingLock = false;
   let violationDebounce = false, antiCheatBound = false, quizGraceUntil = 0;
   let confirmCallback = null;
 
   const SHAPES = { A: '▲', B: '◆', C: '●', D: '■' };
+
+  // Jembatan komunikasi ke Apps Script lewat fetch() — jalan di /exec maupun file lokal
+  async function callServer(action, args) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
+    try {
+      const res = await fetch(WEB_APP_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: action, args: args || [] }),
+        signal: controller.signal
+      });
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (parseErr) {
+        if (text.includes('doPost')) {
+          throw new Error('Fungsi doPost belum ditambahkan ke Code.gs atau belum Deploy New version.');
+        }
+        if (text.includes('accounts.google.com') || text.includes('ServiceLogin') || text.includes('Sign in')) {
+          throw new Error('Akses Deploy belum diset ke "Anyone" (Siapa saja).');
+        }
+        throw new Error('Balasan server tidak valid. Pastikan sudah Deploy → Edit → New version (Execute as: Me, Who has access: Anyone).');
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') {
+        throw new Error('Server tidak merespons (20 detik). Cek koneksi internet lalu coba lagi.');
+      }
+      if (err && (err.name === 'TypeError' || String(err.message).includes('Failed to fetch'))) {
+        throw new Error('Gagal terhubung ke server. Pastikan: (1) internet aktif, (2) Who has access = Anyone, (3) sudah Deploy New version.');
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
 
   function esc(str) {
     return String(str === null || str === undefined ? '' : str)
@@ -610,7 +650,7 @@
     el.className = type || '';
     el.classList.remove('hidden');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
   }
 
   function openConfirm(title, msg, onOk, okLabel, okClass) {
@@ -633,7 +673,7 @@
   }
 
   function showErr(err) {
-    showToast('Error server: ' + (err && err.message ? err.message : err), 'err');
+    showToast(err && err.message ? err.message : String(err), 'err');
   }
 
   function unlockAudio() {
@@ -680,10 +720,11 @@
   }
 
   // ================== AUTENTIKASI ==================
-  function doLogin() {
+  async function doLogin() {
+    const btn = document.getElementById('login-btn');
+    if (btn.disabled) return;
     const nisn = document.getElementById('login-nisn').value.trim();
     const pass = document.getElementById('login-pass').value.trim();
-    const btn = document.getElementById('login-btn');
     const errEl = document.getElementById('login-err');
     errEl.innerText = '';
 
@@ -692,65 +733,32 @@
       return;
     }
 
-    if (typeof google === 'undefined' || !google.script || !google.script.run) {
-      errEl.innerText = 'Koneksi Apps Script tidak ditemukan. Pastikan dibuka lewat URL /exec, bukan file lokal.';
-      return;
-    }
-
     btn.disabled = true;
     btn.innerText = 'Memeriksa...';
 
-    let finished = false;
-    const resetBtn = () => {
+    try {
+      const res = await callServer('apiLogin', [nisn, pass]);
+      if (!res || !res.ok) {
+        errEl.innerText = res ? res.msg : 'Gagal menerima balasan dari server.';
+        return;
+      }
+      currentUser = res.user;
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('user-nav').classList.remove('hidden');
+      document.getElementById('nav-user-info').innerText = currentUser.nama + ' (' + currentUser.kelas + ')';
+      if (currentUser.role === 'admin') {
+        document.getElementById('view-admin').classList.remove('hidden');
+      } else {
+        document.getElementById('view-siswa').classList.remove('hidden');
+        document.getElementById('siswa-banner-name').innerText = 'Halo, ' + currentUser.nama + '!';
+        document.getElementById('siswa-banner-class').innerText = 'Kelas ' + currentUser.kelas + ' • NISN ' + currentUser.nisn;
+      }
+      loadDashboard();
+    } catch (err) {
+      errEl.innerText = err && err.message ? err.message : String(err);
+    } finally {
       btn.disabled = false;
       btn.innerText = 'Masuk';
-    };
-
-    const timer = setTimeout(() => {
-      if (finished) return;
-      finished = true;
-      resetBtn();
-      errEl.innerText = 'Server tidak merespons (15 detik). Cek Mode Samaran, matikan AdBlock sementara, dan cek menu Executions di Apps Script.';
-    }, 15000);
-
-    try {
-      google.script.run
-        .withSuccessHandler(res => {
-          if (finished) return;
-          finished = true;
-          clearTimeout(timer);
-          resetBtn();
-          if (!res || !res.ok) {
-            errEl.innerText = res ? res.msg : 'Gagal menerima balasan dari server.';
-            return;
-          }
-          currentUser = res.user;
-          document.getElementById('view-login').classList.add('hidden');
-          document.getElementById('user-nav').classList.remove('hidden');
-          document.getElementById('nav-user-info').innerText = currentUser.nama + ' (' + currentUser.kelas + ')';
-          if (currentUser.role === 'admin') {
-            document.getElementById('view-admin').classList.remove('hidden');
-          } else {
-            document.getElementById('view-siswa').classList.remove('hidden');
-            document.getElementById('siswa-banner-name').innerText = 'Halo, ' + currentUser.nama + '!';
-            document.getElementById('siswa-banner-class').innerText = 'Kelas ' + currentUser.kelas + ' • NISN ' + currentUser.nisn;
-          }
-          loadDashboard();
-        })
-        .withFailureHandler(err => {
-          if (finished) return;
-          finished = true;
-          clearTimeout(timer);
-          resetBtn();
-          errEl.innerText = 'Error server: ' + (err && err.message ? err.message : err);
-        })
-        .apiLogin(nisn, pass);
-    } catch (e) {
-      if (finished) return;
-      finished = true;
-      clearTimeout(timer);
-      resetBtn();
-      errEl.innerText = 'Error browser: ' + (e && e.message ? e.message : e);
     }
   }
 
@@ -763,6 +771,8 @@
     activeQuiz = null;
     isQuizActive = false;
     isLockedNow = false;
+    isSubmitting = false;
+    checkingLock = false;
     document.getElementById('user-nav').classList.add('hidden');
     ['view-siswa', 'view-quiz', 'view-result', 'view-admin', 'lock-overlay', 'quiz-watermark'].forEach(id => {
       document.getElementById(id).classList.add('hidden');
@@ -782,52 +792,52 @@
   function closePassModal() {
     document.getElementById('modal-pass').classList.add('hidden');
   }
-  function doChangePass() {
+  async function doChangePass() {
     const oldP = document.getElementById('old-pass').value.trim();
     const newP = document.getElementById('new-pass').value.trim();
     const conf = document.getElementById('new-pass-confirm').value.trim();
+    const errEl = document.getElementById('pass-err');
+    errEl.innerText = '';
     if (newP !== conf) {
-      document.getElementById('pass-err').innerText = 'Konfirmasi password tidak cocok.';
+      errEl.innerText = 'Konfirmasi password tidak cocok.';
       return;
     }
-    google.script.run
-      .withSuccessHandler(res => {
-        if (!res.ok) {
-          document.getElementById('pass-err').innerText = res.msg;
-          return;
-        }
-        closePassModal();
-        showToast(res.msg, 'ok');
-      })
-      .withFailureHandler(err => {
-        document.getElementById('pass-err').innerText = 'Error server: ' + (err && err.message ? err.message : err);
-      })
-      .apiChangePassword(currentUser.nisn, oldP, newP);
+    try {
+      const res = await callServer('apiChangePassword', [currentUser.nisn, oldP, newP]);
+      if (!res || !res.ok) {
+        errEl.innerText = res ? res.msg : 'Gagal mengubah password.';
+        return;
+      }
+      closePassModal();
+      showToast(res.msg, 'ok');
+    } catch (err) {
+      errEl.innerText = err && err.message ? err.message : String(err);
+    }
   }
 
   // ================== DASHBOARD ==================
-  function loadDashboard() {
+  async function loadDashboard(quiet) {
     if (!currentUser) return;
-    google.script.run
-      .withSuccessHandler(res => {
-        if (!res || !res.ok) {
-          if (res && res.msg) showToast(res.msg, 'err');
-          return;
-        }
-        if (currentUser.role === 'admin') {
-          adminData = res;
-          populateFilterOptions();
-          renderAdminPosts();
-          renderAdminSoal();
-          renderAdminUsers();
-          renderAdminNilai();
-          renderAdminLogs();
-        } else {
-          renderSiswa(res.posts);
-        }
-      })
-      .withFailureHandler(showErr)
-      .apiGetDashboard(currentUser);
+    try {
+      const res = await callServer('apiGetDashboard', [currentUser]);
+      if (!res || !res.ok) {
+        if (!quiet && res && res.msg) showToast(res.msg, 'err');
+        return;
+      }
+      if (currentUser.role === 'admin') {
+        adminData = res;
+        populateFilterOptions();
+        renderAdminPosts();
+        renderAdminSoal();
+        renderAdminUsers();
+        renderAdminNilai();
+        renderAdminLogs();
+      } else {
+        renderSiswa(res.posts);
+      }
+    } catch (err) {
+      if (!quiet) showErr(err);
+    }
   }
 
   function renderSiswa(posts) {
@@ -878,58 +888,58 @@
   }
 
   // ================== QUIZ & ANTI-CURANG ==================
-  function startQuiz(idPost) {
+  async function startQuiz(idPost) {
     unlockAudio();
-    google.script.run
-      .withSuccessHandler(res => {
-        if (!res || !res.ok) {
-          showToast(res ? res.msg : 'Gagal memulai pengerjaan.', 'err');
-          return;
-        }
-        activeQuiz = res.post;
-        quizSoal = res.soal;
-        qIndex = 0;
-        answers = loadDraftAnswers(idPost);
-        isSubmitting = false;
+    try {
+      const res = await callServer('apiStartOrResumeAttempt', [currentUser.nisn, idPost]);
+      if (!res || !res.ok) {
+        showToast(res ? res.msg : 'Gagal memulai pengerjaan.', 'err');
+        return;
+      }
+      activeQuiz = res.post;
+      quizSoal = res.soal;
+      qIndex = 0;
+      answers = loadDraftAnswers(idPost);
+      isSubmitting = false;
 
-        if (Number(res.remainingSec) <= 0) {
-          isQuizActive = true;
-          submitQuiz(true);
-          return;
-        }
-
+      if (Number(res.remainingSec) <= 0) {
         isQuizActive = true;
-        quizGraceUntil = Date.now() + 1500;
+        submitQuiz(true);
+        return;
+      }
 
-        document.getElementById('view-siswa').classList.add('hidden');
-        document.getElementById('view-result').classList.add('hidden');
-        document.getElementById('view-quiz').classList.remove('hidden');
-        document.getElementById('quiz-title').innerText = activeQuiz.judul;
-        document.getElementById('quiz-meta').innerText =
-          (activeQuiz.tipe === 'ujian' ? 'UJIAN' : 'TUGAS') + ' • ' + quizSoal.length + ' soal pilihan ganda (acak per siswa)';
+      isQuizActive = true;
+      quizGraceUntil = Date.now() + 1500;
 
-        buildWatermark();
-        renderQ();
+      document.getElementById('view-siswa').classList.add('hidden');
+      document.getElementById('view-result').classList.add('hidden');
+      document.getElementById('view-quiz').classList.remove('hidden');
+      document.getElementById('quiz-title').innerText = activeQuiz.judul;
+      document.getElementById('quiz-meta').innerText =
+        (activeQuiz.tipe === 'ujian' ? 'UJIAN' : 'TUGAS') + ' • ' + quizSoal.length + ' soal pilihan ganda (acak per siswa)';
 
-        let rem = Number(res.remainingSec);
-        document.getElementById('quiz-timer').innerText = fmtTime(rem);
-        clearInterval(quizTimerInt);
-        quizTimerInt = setInterval(() => {
-          rem--;
-          const timerEl = document.getElementById('quiz-timer');
-          timerEl.innerText = fmtTime(rem);
-          timerEl.style.color = rem <= 60 ? 'var(--danger)' : 'var(--primary-dark)';
-          if (rem <= 0) submitQuiz(true);
-        }, 1000);
+      buildWatermark();
+      renderQ();
 
-        bindAntiCheat();
-        if (res.isLocked && res.lockUntil) {
-          const lockSec = Math.max(1, Math.floor((new Date(res.lockUntil).getTime() - Date.now()) / 1000));
-          activateLockOverlay(lockSec);
-        }
-      })
-      .withFailureHandler(showErr)
-      .apiStartOrResumeAttempt(currentUser.nisn, idPost);
+      let rem = Number(res.remainingSec);
+      document.getElementById('quiz-timer').innerText = fmtTime(rem);
+      clearInterval(quizTimerInt);
+      quizTimerInt = setInterval(() => {
+        rem--;
+        const timerEl = document.getElementById('quiz-timer');
+        timerEl.innerText = fmtTime(rem);
+        timerEl.style.color = rem <= 60 ? 'var(--danger)' : 'var(--primary-dark)';
+        if (rem <= 0) submitQuiz(true);
+      }, 1000);
+
+      bindAntiCheat();
+      if (res.isLocked && res.lockUntil) {
+        const lockSec = Math.max(1, Math.floor((new Date(res.lockUntil).getTime() - Date.now()) / 1000));
+        activateLockOverlay(lockSec);
+      }
+    } catch (err) {
+      showErr(err);
+    }
   }
 
   function draftKey(idPost) {
@@ -1001,7 +1011,6 @@
   function nextQ() { if (qIndex < quizSoal.length - 1) { qIndex++; renderQ(); } }
   function prevQ() { if (qIndex > 0) { qIndex--; renderQ(); } }
 
-  // Menggunakan modal HTML internal agar tidak memicu false window.blur seperti confirm() bawaan browser
   function askSubmitQuiz() {
     const unanswered = quizSoal.filter(q => !answers[q.id_soal]).length;
     const msg = unanswered > 0
@@ -1010,7 +1019,7 @@
     openConfirm('Kumpulkan Jawaban?', msg, () => submitQuiz(false), 'Ya, Kumpulkan', 'btn-ok');
   }
 
-  function submitQuiz(autoTimeUp) {
+  async function submitQuiz(autoTimeUp) {
     if (!activeQuiz || isSubmitting) return;
     isSubmitting = true;
     const idPost = activeQuiz.id_post;
@@ -1024,32 +1033,30 @@
     document.getElementById('quiz-watermark').classList.add('hidden');
     showToast('Mengirim jawaban...', '');
 
-    google.script.run
-      .withSuccessHandler(res => {
-        isSubmitting = false;
-        if (!res || !res.ok) {
-          showToast(res ? res.msg : 'Gagal mengirim jawaban.', 'err');
-          return;
-        }
-        clearDraftAnswers(idPost);
-        document.getElementById('view-quiz').classList.add('hidden');
-        document.getElementById('view-result').classList.remove('hidden');
-        document.getElementById('res-badge').innerHTML =
-          '<span class="badge ' + (tipe === 'ujian' ? 'badge-ujian' : 'badge-tugas') + '">' + esc(tipe) + '</span>' +
-          (autoTimeUp ? ' <span class="badge badge-warn">Waktu Habis</span>' : '');
-        document.getElementById('res-score').innerText = res.skorAkhir;
-        document.getElementById('res-detail').innerHTML =
-          'Benar: <strong>' + res.benar + ' / ' + res.total + '</strong><br>' +
-          'Skor Awal: <strong>' + res.skorAwal + '</strong><br>' +
-          (res.potonganTelat > 0 ? 'Potongan Terlambat: <strong style="color:var(--danger);">-' + res.potonganTelat + '</strong><br>' : '') +
-          'Nilai sudah tersimpan otomatis ke database.';
-        activeQuiz = null;
-      })
-      .withFailureHandler(err => {
-        isSubmitting = false;
-        showErr(err);
-      })
-      .apiSubmitAttempt(currentUser.nisn, idPost, payloadAnswers);
+    try {
+      const res = await callServer('apiSubmitAttempt', [currentUser.nisn, idPost, payloadAnswers]);
+      if (!res || !res.ok) {
+        showToast(res ? res.msg : 'Gagal mengirim jawaban.', 'err');
+        return;
+      }
+      clearDraftAnswers(idPost);
+      document.getElementById('view-quiz').classList.add('hidden');
+      document.getElementById('view-result').classList.remove('hidden');
+      document.getElementById('res-badge').innerHTML =
+        '<span class="badge ' + (tipe === 'ujian' ? 'badge-ujian' : 'badge-tugas') + '">' + esc(tipe) + '</span>' +
+        (autoTimeUp ? ' <span class="badge badge-warn">Waktu Habis</span>' : '');
+      document.getElementById('res-score').innerText = res.skorAkhir;
+      document.getElementById('res-detail').innerHTML =
+        'Benar: <strong>' + res.benar + ' / ' + res.total + '</strong><br>' +
+        'Skor Awal: <strong>' + res.skorAwal + '</strong><br>' +
+        (res.potonganTelat > 0 ? 'Potongan Terlambat: <strong style="color:var(--danger);">-' + res.potonganTelat + '</strong><br>' : '') +
+        'Nilai sudah tersimpan otomatis ke database.';
+      activeQuiz = null;
+    } catch (err) {
+      showErr(err);
+    } finally {
+      isSubmitting = false;
+    }
   }
 
   function backToSiswa() {
@@ -1113,11 +1120,11 @@
     const isUjian = activeQuiz.tipe === 'ujian';
     const sec = isUjian ? 600 : 60;
     activateLockOverlay(sec);
-    google.script.run.apiLogViolation(
+    callServer('apiLogViolation', [
       currentUser.nisn,
       activeQuiz.id_post,
       reason + ' (' + (isUjian ? 'Ujian' : 'Tugas') + ')'
-    );
+    ]).catch(() => {});
   }
 
   function activateLockOverlay(seconds) {
@@ -1147,20 +1154,22 @@
       beepInt = setInterval(playTet, 1600);
     }
 
-    // Cek status pembatalan dari guru setiap 3 detik
     clearInterval(lockPollInt);
-    lockPollInt = setInterval(() => {
-      if (!activeQuiz) return;
-      google.script.run
-        .withSuccessHandler(r => {
-          if (r && !r.isLocked) releaseLockOverlay();
-        })
-        .apiCheckLockStatus(currentUser.nisn, activeQuiz.id_post);
+    lockPollInt = setInterval(async () => {
+      if (!activeQuiz || checkingLock) return;
+      checkingLock = true;
+      try {
+        const r = await callServer('apiCheckLockStatus', [currentUser.nisn, activeQuiz.id_post]);
+        if (r && !r.isLocked) releaseLockOverlay();
+      } catch (e) {} finally {
+        checkingLock = false;
+      }
     }, 3000);
   }
 
   function releaseLockOverlay() {
     isLockedNow = false;
+    checkingLock = false;
     clearInterval(lockCdInt);
     clearInterval(beepInt);
     clearInterval(lockPollInt);
@@ -1188,7 +1197,7 @@
   function toggleLogAutoRefresh() {
     clearInterval(logAutoInt);
     if (document.getElementById('log-auto-refresh').checked) {
-      logAutoInt = setInterval(loadDashboard, 5000);
+      logAutoInt = setInterval(() => loadDashboard(true), 5000);
     }
   }
 
@@ -1208,7 +1217,7 @@
       adminData.posts.map(p =>
         '<option value="' + esc(p.id_post) + '">[' + esc(String(p.tipe).toUpperCase()) + '] ' + esc(p.judul) + '</option>'
       ).join('');
-    if (adminData.posts.some(p => p.id_post === curP)) pSel.value = curP;
+    if (adminData.posts.some(p => String(p.id_post) === String(curP))) pSel.value = curP;
   }
 
   // --- Admin Posts ---
@@ -1239,15 +1248,22 @@
       ).join('') + '</table>';
 
     el.querySelectorAll('.act-toggle-post').forEach(b => {
-      b.onclick = () => google.script.run.withSuccessHandler(() => {
-        showToast('Status postingan diperbarui.', 'ok');
-        loadDashboard();
-      }).withFailureHandler(showErr).apiTogglePostStatus(b.dataset.id, b.dataset.next);
+      b.onclick = async () => {
+        try {
+          await callServer('apiTogglePostStatus', [b.dataset.id, b.dataset.next]);
+          showToast('Status postingan diperbarui.', 'ok');
+          loadDashboard();
+        } catch (err) { showErr(err); }
+      };
     });
     el.querySelectorAll('.act-edit-post').forEach(b => { b.onclick = () => editPost(b.dataset.id); });
     el.querySelectorAll('.act-del-post').forEach(b => {
-      b.onclick = () => openConfirm('Hapus Postingan?', 'Postingan yang dihapus tidak lagi tampil di dashboard siswa.', () => {
-        google.script.run.withSuccessHandler(r => { showToast(r.msg, 'ok'); loadDashboard(); }).withFailureHandler(showErr).apiDeletePost(b.dataset.id);
+      b.onclick = () => openConfirm('Hapus Postingan?', 'Postingan yang dihapus tidak lagi tampil di dashboard siswa.', async () => {
+        try {
+          const r = await callServer('apiDeletePost', [b.dataset.id]);
+          showToast(r.msg, 'ok');
+          loadDashboard();
+        } catch (err) { showErr(err); }
       }, 'Hapus', 'btn-danger');
     });
   }
@@ -1259,7 +1275,7 @@
     document.getElementById('p-form-title').innerText = 'Buat Postingan Tugas / Ujian';
   }
   function editPost(id) {
-    const p = adminData.posts.find(x => x.id_post === id);
+    const p = adminData.posts.find(x => String(x.id_post) === String(id));
     if (!p) return;
     document.getElementById('p-id').value = p.id_post;
     document.getElementById('p-judul').value = p.judul;
@@ -1278,22 +1294,23 @@
     document.getElementById('p-form-title').innerText = 'Edit Postingan: ' + p.judul;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-  function adminSavePost() {
+  async function adminSavePost() {
     const dlRaw = document.getElementById('p-deadline').value;
-    google.script.run.withSuccessHandler(res => {
+    try {
+      const res = await callServer('apiSavePost', [{
+        id_post: document.getElementById('p-id').value,
+        judul: document.getElementById('p-judul').value,
+        deskripsi: document.getElementById('p-desc').value,
+        tipe: document.getElementById('p-tipe').value,
+        kode_paket: document.getElementById('p-kode').value,
+        kelas_target: document.getElementById('p-kelas').value,
+        durasi_menit: document.getElementById('p-durasi').value,
+        jumlah_soal: document.getElementById('p-jumlah').value,
+        deadline: dlRaw ? new Date(dlRaw).toISOString() : ''
+      }]);
       showToast(res.msg, res.ok ? 'ok' : 'err');
       if (res.ok) { clearPostForm(); loadDashboard(); }
-    }).withFailureHandler(showErr).apiSavePost({
-      id_post: document.getElementById('p-id').value,
-      judul: document.getElementById('p-judul').value,
-      deskripsi: document.getElementById('p-desc').value,
-      tipe: document.getElementById('p-tipe').value,
-      kode_paket: document.getElementById('p-kode').value,
-      kelas_target: document.getElementById('p-kelas').value,
-      durasi_menit: document.getElementById('p-durasi').value,
-      jumlah_soal: document.getElementById('p-jumlah').value,
-      deadline: dlRaw ? new Date(dlRaw).toISOString() : ''
-    });
+    } catch (err) { showErr(err); }
   }
 
   // --- Admin Bank Soal ---
@@ -1329,8 +1346,12 @@
 
     el.querySelectorAll('.act-edit-soal').forEach(b => { b.onclick = () => editSoal(b.dataset.id); });
     el.querySelectorAll('.act-del-soal').forEach(b => {
-      b.onclick = () => openConfirm('Hapus Soal?', 'Soal akan dihapus permanen dari database.', () => {
-        google.script.run.withSuccessHandler(r => { showToast(r.msg, 'ok'); loadDashboard(); }).withFailureHandler(showErr).apiDeleteSoal(b.dataset.id);
+      b.onclick = () => openConfirm('Hapus Soal?', 'Soal akan dihapus permanen dari database.', async () => {
+        try {
+          const r = await callServer('apiDeleteSoal', [b.dataset.id]);
+          showToast(r.msg, 'ok');
+          loadDashboard();
+        } catch (err) { showErr(err); }
       }, 'Hapus', 'btn-danger');
     });
   }
@@ -1341,7 +1362,7 @@
     document.getElementById('s-form-title').innerText = 'Tambah / Edit Soal';
   }
   function editSoal(id) {
-    const s = adminData.soal.find(x => x.id_soal === id);
+    const s = adminData.soal.find(x => String(x.id_soal) === String(id));
     if (!s) return;
     document.getElementById('s-id').value = s.id_soal;
     document.getElementById('s-kode').value = s.kode_paket || '';
@@ -1355,37 +1376,39 @@
     document.getElementById('s-form-title').innerText = 'Edit Soal (' + s.id_soal + ')';
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-  function adminSaveSoal() {
-    google.script.run.withSuccessHandler(res => {
+  async function adminSaveSoal() {
+    try {
+      const res = await callServer('apiSaveSoal', [{
+        id_soal: document.getElementById('s-id').value,
+        kode_paket: document.getElementById('s-kode').value,
+        tipe: document.getElementById('s-tipe').value,
+        pertanyaan: document.getElementById('s-tanya').value,
+        opsi_a: document.getElementById('s-a').value,
+        opsi_b: document.getElementById('s-b').value,
+        opsi_c: document.getElementById('s-c').value,
+        opsi_d: document.getElementById('s-d').value,
+        kunci: document.getElementById('s-kunci').value
+      }]);
       showToast(res.msg, res.ok ? 'ok' : 'err');
       if (res.ok) { clearSoalForm(); loadDashboard(); }
-    }).withFailureHandler(showErr).apiSaveSoal({
-      id_soal: document.getElementById('s-id').value,
-      kode_paket: document.getElementById('s-kode').value,
-      tipe: document.getElementById('s-tipe').value,
-      pertanyaan: document.getElementById('s-tanya').value,
-      opsi_a: document.getElementById('s-a').value,
-      opsi_b: document.getElementById('s-b').value,
-      opsi_c: document.getElementById('s-c').value,
-      opsi_d: document.getElementById('s-d').value,
-      kunci: document.getElementById('s-kunci').value
-    });
+    } catch (err) { showErr(err); }
   }
-  function adminBulkSoal() {
+  async function adminBulkSoal() {
     const raw = document.getElementById('s-bulk').value.trim();
     if (!raw) return;
-    const items = raw.split(/\r?\n/).map(line => {
+    const items = raw.split(/\r?\n/).filter(line => line.trim()).map(line => {
       const parts = line.includes('\t') ? line.split('\t') : line.split('|');
       return {
         kode_paket: parts[0], tipe: parts[1], pertanyaan: parts[2],
         opsi_a: parts[3], opsi_b: parts[4], opsi_c: parts[5], opsi_d: parts[6], kunci: parts[7]
       };
     });
-    google.script.run.withSuccessHandler(res => {
+    try {
+      const res = await callServer('apiBulkImportSoal', [items]);
       showToast(res.msg, 'ok');
       document.getElementById('s-bulk').value = '';
       loadDashboard();
-    }).withFailureHandler(showErr).apiBulkImportSoal(items);
+    } catch (err) { showErr(err); }
   }
 
   // --- Admin Data Siswa ---
@@ -1394,7 +1417,7 @@
     const q = document.getElementById('u-search').value.trim().toLowerCase();
     const list = adminData.users.filter(u =>
       (!fk || u.kelas === fk) &&
-      (!q || u.nama.toLowerCase().includes(q) || u.nisn.toLowerCase().includes(q))
+      (!q || String(u.nama).toLowerCase().includes(q) || String(u.nisn).toLowerCase().includes(q))
     );
     const el = document.getElementById('admin-users-table');
     el.innerHTML =
@@ -1413,8 +1436,12 @@
 
     el.querySelectorAll('.act-edit-user').forEach(b => { b.onclick = () => editUser(b.dataset.id); });
     el.querySelectorAll('.act-del-user').forEach(b => {
-      b.onclick = () => openConfirm('Hapus User?', 'Akun ' + b.dataset.id + ' akan dihapus dari database.', () => {
-        google.script.run.withSuccessHandler(r => { showToast(r.msg, r.ok ? 'ok' : 'err'); loadDashboard(); }).withFailureHandler(showErr).apiDeleteUser(b.dataset.id);
+      b.onclick = () => openConfirm('Hapus User?', 'Akun ' + b.dataset.id + ' akan dihapus dari database.', async () => {
+        try {
+          const r = await callServer('apiDeleteUser', [b.dataset.id]);
+          showToast(r.msg, r.ok ? 'ok' : 'err');
+          loadDashboard();
+        } catch (err) { showErr(err); }
       }, 'Hapus', 'btn-danger');
     });
   }
@@ -1425,7 +1452,7 @@
     document.getElementById('u-form-title').innerText = 'Tambah / Edit User';
   }
   function editUser(nisn) {
-    const u = adminData.users.find(x => x.nisn === nisn);
+    const u = adminData.users.find(x => String(x.nisn) === String(nisn));
     if (!u) return;
     document.getElementById('u-nisn-orig').value = u.nisn;
     document.getElementById('u-nisn').value = u.nisn;
@@ -1436,32 +1463,34 @@
     document.getElementById('u-form-title').innerText = 'Edit User: ' + u.nama;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-  function adminSaveUser() {
-    google.script.run.withSuccessHandler(res => {
+  async function adminSaveUser() {
+    try {
+      const res = await callServer('apiSaveUser', [{
+        origNisn: document.getElementById('u-nisn-orig').value,
+        nisn: document.getElementById('u-nisn').value,
+        nama: document.getElementById('u-nama').value,
+        kelas: document.getElementById('u-kelas').value,
+        role: document.getElementById('u-role').value,
+        resetPass: document.getElementById('u-reset-pass').checked
+      }]);
       showToast(res.msg, res.ok ? 'ok' : 'err');
       if (res.ok) { clearUserForm(); loadDashboard(); }
-    }).withFailureHandler(showErr).apiSaveUser({
-      origNisn: document.getElementById('u-nisn-orig').value,
-      nisn: document.getElementById('u-nisn').value,
-      nama: document.getElementById('u-nama').value,
-      kelas: document.getElementById('u-kelas').value,
-      role: document.getElementById('u-role').value,
-      resetPass: document.getElementById('u-reset-pass').checked
-    });
+    } catch (err) { showErr(err); }
   }
-  function adminBulkUsers() {
+  async function adminBulkUsers() {
     const raw = document.getElementById('u-bulk').value.trim();
     if (!raw) return;
-    const items = raw.split(/\r?\n/).map(line => {
+    const items = raw.split(/\r?\n/).filter(line => line.trim()).map(line => {
       const sep = line.includes('\t') ? '\t' : (line.includes('|') ? '|' : ',');
       const p = line.split(sep);
       return { nisn: p[0], nama: p[1], kelas: p[2] };
     });
-    google.script.run.withSuccessHandler(res => {
+    try {
+      const res = await callServer('apiBulkImportUsers', [items]);
       showToast(res.msg, 'ok');
       document.getElementById('u-bulk').value = '';
       loadDashboard();
-    }).withFailureHandler(showErr).apiBulkImportUsers(items);
+    } catch (err) { showErr(err); }
   }
 
   // --- Admin Nilai & Progres Per Kelas ---
@@ -1472,7 +1501,7 @@
     const tblEl = document.getElementById('admin-nilai-table');
     const riwEl = document.getElementById('admin-riwayat-table');
 
-    const postObj = fp ? adminData.posts.find(x => x.id_post === fp) : null;
+    const postObj = fp ? adminData.posts.find(x => String(x.id_post) === String(fp)) : null;
     const students = adminData.users.filter(u => {
       if (u.role !== 'siswa') return false;
       if (fk) return u.kelas === fk;
@@ -1481,14 +1510,14 @@
     });
 
     const aktifNilai = adminData.nilai.filter(n => n.status_aktif === 'aktif');
-    const riwayatNilai = adminData.nilai.filter(n => n.status_aktif !== 'aktif' && (!fk || n.kelas === fk) && (!fp || n.id_post === fp));
+    const riwayatNilai = adminData.nilai.filter(n => n.status_aktif !== 'aktif' && (!fk || n.kelas === fk) && (!fp || String(n.id_post) === String(fp)));
 
     if (fp) {
       let sudah = 0, totalSkor = 0;
       const rowsHtml = students.map(s => {
-        const n = aktifNilai.find(x => String(x.nisn) === s.nisn && String(x.id_post) === fp);
-        const locked = adminData.logs.find(l => String(l.nisn) === s.nisn && String(l.id_post) === fp && l.status === 'terkunci');
-        const sesi = adminData.sesi.find(x => String(x.nisn) === s.nisn && String(x.id_post) === fp && x.status === 'berjalan');
+        const n = aktifNilai.find(x => String(x.nisn) === String(s.nisn) && String(x.id_post) === String(fp));
+        const locked = adminData.logs.find(l => String(l.nisn) === String(s.nisn) && String(l.id_post) === String(fp) && l.status === 'terkunci');
+        const sesi = adminData.sesi.find(x => String(x.nisn) === String(s.nisn) && String(x.id_post) === String(fp) && x.status === 'berjalan');
         if (n) { sudah++; totalSkor += Number(n.skor_akhir); }
         let badge = '<span class="badge badge-gray">Belum</span>';
         if (n) badge = '<span class="badge badge-ok">Sudah</span>';
@@ -1534,7 +1563,13 @@
       b.onclick = () => openConfirm(
         'Reset Pengerjaan?',
         'Siswa dapat mengerjakan ulang. Nilai lama TIDAK akan dihapus dan tetap tersimpan di bagian Riwayat.',
-        () => google.script.run.withSuccessHandler(r => { showToast(r.msg, 'ok'); loadDashboard(); }).withFailureHandler(showErr).apiResetAttempt(b.dataset.nisn, b.dataset.post),
+        async () => {
+          try {
+            const r = await callServer('apiResetAttempt', [b.dataset.nisn, b.dataset.post]);
+            showToast(r.msg, 'ok');
+            loadDashboard();
+          } catch (err) { showErr(err); }
+        },
         'Reset Ulang', 'btn-warn'
       );
     });
@@ -1554,7 +1589,7 @@
     const fp = document.getElementById('n-filter-post').value;
     const rows = [['Kelas', 'NISN', 'Nama', 'Postingan', 'Benar', 'Total Soal', 'Skor Awal', 'Potongan Telat', 'Skor Akhir', 'Status', 'Waktu']];
     adminData.nilai
-      .filter(n => (!fk || n.kelas === fk) && (!fp || n.id_post === fp))
+      .filter(n => (!fk || n.kelas === fk) && (!fp || String(n.id_post) === String(fp)))
       .forEach(n => rows.push([n.kelas, "'" + n.nisn, n.nama, n.judul_post, n.benar, n.total_soal, n.skor_awal, n.potongan_telat, n.skor_akhir, n.status_aktif, fmtDate(n.timestamp)]));
     const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
     const a = document.createElement('a');
@@ -1587,10 +1622,13 @@
       ).join('') + '</table>';
 
     el.querySelectorAll('.act-cancel-log').forEach(b => {
-      b.onclick = () => google.script.run.withSuccessHandler(res => {
-        showToast(res.msg, res.ok ? 'ok' : 'err');
-        loadDashboard();
-      }).withFailureHandler(showErr).apiCancelViolation(b.dataset.id);
+      b.onclick = async () => {
+        try {
+          const res = await callServer('apiCancelViolation', [b.dataset.id]);
+          showToast(res.msg, res.ok ? 'ok' : 'err');
+          loadDashboard();
+        } catch (err) { showErr(err); }
+      };
     });
   }
 </script>
