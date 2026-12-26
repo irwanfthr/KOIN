@@ -57,19 +57,47 @@
       flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand-logo {
-      background: #fff;
-      color: var(--primary);
+        .brand-logo {
+      background: transparent;
       width: 40px;
       height: 40px;
-      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 900;
-      font-size: 13px;
-      letter-spacing: -0.5px;
       flex-shrink: 0;
+    }
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .brand-logo-fallback {
+      display: none;
+      width: 100%;
+      height: 100%;
+      background: #fff;
+      color: var(--primary);
+      border-radius: 10px;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 12px;
+      letter-spacing: -0.5px;
+    }
+    .login-logo {
+      width: 78px;
+      height: 78px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 6px;
+    }
+    .login-brand-name {
+      font-weight: 900;
+      font-size: 20px;
+      color: var(--primary);
+      letter-spacing: 1px;
+      margin-bottom: 2px;
     }
     .brand-text { min-width: 0; }
     .brand-text h1 { margin: 0; font-size: 18px; line-height: 1.15; }
@@ -484,10 +512,13 @@
 
 <header>
   <div class="brand">
-    <div class="brand-logo">KOIN</div>
+    <div class="brand-logo">
+      <img src="KOIN%20PUTIH.png" alt="Logo KOIN" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+      <span class="brand-logo-fallback">KOIN</span>
+    </div>
     <div class="brand-text">
       <h1>KOIN</h1>
-      <small>Kelas Online Informatika by Pak Irwan</small>
+      <small>Kelas Online Informatika by irwanfthr</small>
     </div>
   </div>
   <div id="user-nav" class="nav-actions hidden">
@@ -1329,7 +1360,7 @@
             (p.deskripsi ? '<div style="font-size:13.5px; color:var(--text); line-height:1.45;">' + esc(p.deskripsi) + '</div>' : '') +
             '<div class="post-meta">' +
               '<span>Durasi: ' + esc(p.durasi_menit) + ' menit</span>' +
-              '<span>Soal: ' + esc(p.jumlah_soal) + ' butir (acak per siswa)</span>' +
+              '<span>Soal: ' + esc(p.jumlah_soal) + ' butir</span>' +
               (p.deadline ? '<span>Deadline: ' + esc(fmtDate(p.deadline)) + '</span>' : '') +
             '</div>' +
           '</div>' +
