@@ -887,7 +887,7 @@
   let currentUser = null;
   let adminData = { posts: [], users: [], soal: [], nilai: [], sesi: [], logs: [] };
   let activeQuiz = null, quizSoal = [], qIndex = 0, answers = {};
-  let quizTimerInt = null, lockCdInt = null, lockPollInt = null, beepInt = null, logAutoInt = null, toastTimer = null;
+  let quizTimerInt = null, lockCdInt = null, lockPollInt = null, beepInt = null, splitCheckInt = null, logAutoInt = null, toastTimer = null;
   let audioCtx = null, isQuizActive = false, isLockedNow = false, isSubmitting = false, checkingLock = false;
   let isUploadingSoalImg = false;
   let violationDebounce = false, antiCheatBound = false, quizGraceUntil = 0;
@@ -1376,6 +1376,16 @@
   // ================== QUIZ & ANTI-CURANG ==================
   async function startQuiz(idPost) {
     unlockAudio();
+    if (isSplitScreenLikely()) {
+      openConfirm(
+        'Split Screen Terdeteksi!',
+        'Tutup split screen dan maksimalkan layar browser terlebih dahulu sebelum mulai mengerjakan.',
+        null,
+        'Mengerti',
+        'btn-warn'
+      );
+      return;
+    }
     try {
       const res = await callServer('apiStartOrResumeAttempt', [currentUser.nisn, idPost]);
       if (!res || !res.ok) {
@@ -1573,7 +1583,97 @@
     loadDashboard();
   }
 
+    function isSplitScreenLikely() {
+    // Hindari salah deteksi ketika keyboard HP sedang muncul pada input teks
+    const activeTag = (document.activeElement && document.activeElement.tagName) || '';
+    if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') {
+      return false;
+    }
+
+    const iw = window.innerWidth || document.documentElement.clientWidth || 0;
+    const ih = window.innerHeight || document.documentElement.clientHeight || 0;
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (navigator.maxTouchPoints > 1 && Math.min(window.screen.width || 9999, window.screen.height || 9999) <= 1366);
+
+    let sw = isMobile
+      ? (window.screen.width || window.screen.availWidth || 0)
+      : (window.screen.availWidth || window.screen.width || 0);
+    let sh = isMobile
+      ? (window.screen.height || window.screen.availHeight || 0)
+      : (window.screen.availHeight || window.screen.height || 0);
+
+    if (!sw || !sh) return false;
+
+    // Sesuaikan orientasi (iOS Safari kadang tetap melapor screen dalam ukuran portrait saat landscape)
+    if (isMobile && ((iw > ih && sh > sw) || (ih > iw && sw > sh))) {
+      const tmp = sw; sw = sh; sh = tmp;
+    }
+
+    if (isMobile) {
+      // Beri ruang untuk status bar & address bar browser HP/tablet
+      return (iw / sw) < 0.72 || (ih / sh) < 0.62;
+    }
+
+    // Desktop / laptop: tangkap jendela setengah layar atau DevTools yang terbuka di samping
+    return (iw / sw) < 0.75 || (ih / sh) < 0.65;
+  }
+
+  function checkSplitScreenViolation() {
+    if (!isQuizActive || !activeQuiz || isLockedNow || isSubmitting || violationDebounce) return;
+    if (Date.now() < quizGraceUntil) return;
+    if (isSplitScreenLikely()) {
+      violationDebounce = true;
+      setTimeout(() => { violationDebounce = false; }, 1200);
+      triggerViolation('Layar terdeteksi split screen / diperkecil');
+    }
+  }
+
   // Event anti-curang
+
+    function isSplitScreenLikely() {
+    // Hindari salah deteksi ketika keyboard HP sedang muncul pada input teks
+    const activeTag = (document.activeElement && document.activeElement.tagName) || '';
+    if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') {
+      return false;
+    }
+
+    const iw = window.innerWidth || document.documentElement.clientWidth || 0;
+    const ih = window.innerHeight || document.documentElement.clientHeight || 0;
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (navigator.maxTouchPoints > 1 && Math.min(window.screen.width || 9999, window.screen.height || 9999) <= 1366);
+
+    let sw = isMobile
+      ? (window.screen.width || window.screen.availWidth || 0)
+      : (window.screen.availWidth || window.screen.width || 0);
+    let sh = isMobile
+      ? (window.screen.height || window.screen.availHeight || 0)
+      : (window.screen.availHeight || window.screen.height || 0);
+
+    if (!sw || !sh) return false;
+
+    // Sesuaikan orientasi (iOS Safari kadang tetap melapor screen dalam ukuran portrait saat landscape)
+    if (isMobile && ((iw > ih && sh > sw) || (ih > iw && sw > sh))) {
+      const tmp = sw; sw = sh; sh = tmp;
+    }
+
+    if (isMobile) {
+      // Beri ruang untuk status bar & address bar browser HP/tablet
+      return (iw / sw) < 0.72 || (ih / sh) < 0.62;
+    }
+
+    // Desktop / laptop: tangkap jendela setengah layar atau DevTools yang terbuka di samping
+    return (iw / sw) < 0.75 || (ih / sh) < 0.65;
+  }
+
+  function checkSplitScreenViolation() {
+    if (!isQuizActive || !activeQuiz || isLockedNow || isSubmitting || violationDebounce) return;
+    if (Date.now() < quizGraceUntil) return;
+    if (isSplitScreenLikely()) {
+      violationDebounce = true;
+      setTimeout(() => { violationDebounce = false; }, 1200);
+      triggerViolation('Layar terdeteksi split screen / diperkecil');
+    }
+  }
   function onCopyPaste(e) {
     if (isQuizActive && activeQuiz && activeQuiz.tipe === 'ujian') e.preventDefault();
   }
@@ -1610,7 +1710,14 @@
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('visibilitychange', onVisibilityOrBlur);
     window.addEventListener('blur', onVisibilityOrBlur);
+    window.addEventListener('resize', checkSplitScreenViolation);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', checkSplitScreenViolation);
+    }
+    clearInterval(splitCheckInt);
+    splitCheckInt = setInterval(checkSplitScreenViolation, 2000);
   }
+  
   function unbindAntiCheat() {
     if (!antiCheatBound) return;
     antiCheatBound = false;
@@ -1621,8 +1728,13 @@
     document.removeEventListener('keydown', onKeyDown);
     document.removeEventListener('visibilitychange', onVisibilityOrBlur);
     window.removeEventListener('blur', onVisibilityOrBlur);
+    window.removeEventListener('resize', checkSplitScreenViolation);
+    if (window.visualViewport) {
+      window.visualViewport.removeEventListener('resize', checkSplitScreenViolation);
+    }
+    clearInterval(splitCheckInt);
   }
-
+  
   function triggerViolation(reason) {
     if (!isQuizActive || !activeQuiz) return;
     const isUjian = activeQuiz.tipe === 'ujian';
@@ -1691,6 +1803,7 @@
     clearInterval(beepInt);
     clearInterval(lockPollInt);
     clearInterval(logAutoInt);
+    clearInterval(splitCheckInt);
   }
 
   // ================== PANEL ADMIN ==================
