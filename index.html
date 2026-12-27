@@ -442,6 +442,306 @@
     #toast.err { background: var(--danger); }
     #toast.ok { background: var(--ok); }
 
+        /* ==================== ANALISIS & MODE BAHAS ==================== */
+    .badge-topik {
+      background: #0F766E;
+      color: #fff;
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .analisis-warn {
+      background: #FEF3C7;
+      border: 1px solid #F59E0B;
+      color: #92400E;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+    .topic-card {
+      background: #fff;
+      border: 1px solid #CBD5E1;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .topic-card > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 16px;
+      background: #F8FAFC;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .topic-card > summary::-webkit-details-marker { display: none; }
+    .topic-card[open] > summary {
+      border-bottom: 1px solid #E2E8F0;
+      background: var(--primary-soft);
+    }
+    .topic-sum-left { flex: 1; min-width: 220px; }
+    .topic-sum-title { font-size: 16px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .topic-sum-meta { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+    .topic-bar-track {
+      width: 100%;
+      height: 8px;
+      background: #E2E8F0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 8px;
+      display: flex;
+    }
+    .topic-bar-salah { background: var(--danger); height: 100%; }
+    .topic-bar-benar { background: var(--ok); height: 100%; }
+    .topic-q-list { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .topic-q-item {
+      border: 1px solid #E2E8F0;
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 14px;
+      background: #fff;
+    }
+    .topic-q-item.high-err { border-left-color: var(--danger); }
+    .topic-q-item.zero-ans { border-left-color: #94A3B8; background: #F8FAFC; }
+    .topic-q-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .topic-q-text {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.45;
+      margin: 4px 0 8px;
+      white-space: pre-wrap;
+    }
+    .opt-dist-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .opt-dist-item {
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      background: #F8FAFC;
+    }
+    .opt-dist-item.is-key {
+      border-color: var(--ok);
+      background: #F0FDF4;
+    }
+    .opt-dist-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .opt-dist-bar {
+      width: 100%;
+      height: 6px;
+      background: #E2E8F0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .opt-dist-fill { height: 100%; border-radius: 99px; }
+    .opt-dist-fill.A { background: var(--k-red); }
+    .opt-dist-fill.B { background: var(--k-blue); }
+    .opt-dist-fill.C { background: var(--k-yellow); }
+    .opt-dist-fill.D { background: var(--k-green); }
+
+    /* Mode Presentasi / Bahas Full-Screen */
+    #pres-overlay {
+      position: fixed;
+      inset: 0;
+      background: #EEF3F7;
+      z-index: 1050;
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+    }
+    .pres-topbar {
+      background: var(--primary-dark);
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+    }
+    .pres-topbar-left { min-width: 0; flex: 1; }
+    .pres-topbar-title { font-size: 17px; font-weight: 800; line-height: 1.25; }
+    .pres-topbar-sub { font-size: 12.5px; opacity: 0.9; }
+    .pres-topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pres-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .pres-wrap {
+      width: 100%;
+      max-width: 1080px;
+      margin: auto 0;
+    }
+    .pres-overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .pres-topic-tile {
+      background: #fff;
+      border: 2px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 20px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+      text-align: left;
+    }
+    .pres-topic-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 8px 20px rgba(0, 151, 178, 0.14);
+    }
+    .pres-topic-tile.weak { border-color: #FCA5A5; }
+    .pres-tile-pct { font-size: 38px; font-weight: 900; line-height: 1.1; margin: 8px 0 4px; }
+    .pres-slide-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 28px 32px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      border: 1px solid #E2E8F0;
+    }
+    .pres-slide-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .pres-q-text {
+      font-size: clamp(20px, 2.3vw, 29px);
+      font-weight: 700;
+      line-height: 1.42;
+      color: var(--text);
+      margin: 6px 0 14px;
+      white-space: pre-wrap;
+    }
+    .pres-img-wrap {
+      text-align: center;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 12px;
+      margin: 8px 0 16px;
+    }
+    .pres-img-wrap img {
+      max-width: 100%;
+      max-height: 330px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 8px;
+      cursor: zoom-in;
+      display: block;
+      margin: 0 auto;
+    }
+    .pres-opts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .pres-opt {
+      border: 2px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 16px 18px;
+      background: #fff;
+      transition: opacity 0.2s, border-color 0.2s, background 0.2s;
+    }
+    .pres-opt-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: clamp(16px, 1.5vw, 20px);
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .pres-shape {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: 900;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pres-shape.A { background: var(--k-red); }
+    .pres-shape.B { background: var(--k-blue); }
+    .pres-shape.C { background: var(--k-yellow); }
+    .pres-shape.D { background: var(--k-green); }
+    .pres-opt.reveal-correct {
+      border-color: var(--ok);
+      border-width: 3px;
+      background: #DCFCE7;
+    }
+    .pres-opt.reveal-dim { opacity: 0.48; }
+    .pres-opt-stat {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #CBD5E1;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .pres-opt-bar {
+      width: 100%;
+      height: 9px;
+      background: #E2E8F0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .pres-footer {
+      background: #fff;
+      border-top: 1px solid #CBD5E1;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pres-shortcut-hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    @media (max-width: 720px) {
+      .opt-dist-grid, .pres-opts { grid-template-columns: 1fr; }
+      .pres-slide-card { padding: 18px 16px; }
+      .pres-body { padding: 14px 12px; }
+      .pres-shortcut-hint { display: none; }
+      .pres-footer .btn { flex: 1; min-height: 42px; }
+    }
+
     /* ==================== RESPONSIF TABLET & HP ==================== */
     @media (max-width: 720px) {
       .container { margin: 14px auto; padding: 0 12px 36px; }
@@ -617,6 +917,7 @@
     <button class="tab-btn" data-tab="tab-users" onclick="showAdminTab('tab-users', this)">Data Siswa</button>
     <button class="tab-btn" data-tab="tab-nilai" onclick="showAdminTab('tab-nilai', this)">Nilai & Progres</button>
     <button class="tab-btn" data-tab="tab-log" onclick="showAdminTab('tab-log', this)">Pelanggaran <span id="log-active-count" class="badge badge-ujian" style="margin-left:4px;">0</span></button>
+    <button class="tab-btn" data-tab="tab-analisis" onclick="showAdminTab('tab-analisis', this)">Analisis & Bahas</button>  
   </div>
 
   <!-- TAB POSTS -->
@@ -670,10 +971,15 @@
   <div id="tab-soal" class="card admin-tab hidden">
     <h3 id="s-form-title" style="margin-top:0;">Tambah / Edit Soal</h3>
     <input type="hidden" id="s-id">
-    <div class="grid-3">
+        <div class="grid-4">
       <div>
         <label>Kode Soal (rahasia di siswa)</label>
         <input id="s-kode" placeholder="Mis: A atau PKT-A">
+      </div>
+      <div>
+        <label>Sub-Topik / Materi (opsional)</label>
+        <input id="s-topik" list="topik-suggestions" placeholder="Mis: IP, Topologi, Hardware">
+        <datalist id="topik-suggestions"></datalist>
       </div>
       <div>
         <label>Jenis Soal</label>
@@ -833,6 +1139,31 @@
   </div>
 </div>
 
+  <!-- TAB ANALISIS & MODE BAHAS -->
+  <div id="tab-analisis" class="card admin-tab hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <div>
+        <h3 style="margin:0;">Analisis Jawaban & Mode Bahas</h3>
+        <small style="color:var(--muted);">Untuk Ulangan dengan soal acak, fokuskan pembahasan dari sub-topik dengan % salah tertinggi.</small>
+      </div>
+      <button id="btn-start-pres" class="btn btn-ok" onclick="openPresentation(null)" disabled>Mulai Mode Bahas</button>
+    </div>
+
+    <div class="grid-2" style="margin-top:12px;">
+      <div>
+        <label>Pilih Kelas</label>
+        <select id="a-filter-kelas" onchange="renderAdminAnalisis()"><option value="">Semua Kelas</option></select>
+      </div>
+      <div>
+        <label>Pilih Tugas / Ujian</label>
+        <select id="a-filter-post" onchange="renderAdminAnalisis()"><option value="">-- Pilih Postingan --</option></select>
+      </div>
+    </div>
+
+    <div id="a-stats" class="kpi-row"></div>
+    <div id="a-content"></div>
+  </div>
+
 <!-- ==================== OVERLAY PELANGGARAN ==================== -->
 <div id="lock-overlay" class="hidden">
   <h1 id="lock-title">PERINGATAN PELANGGARAN!</h1>
@@ -875,6 +1206,33 @@
       <button class="btn btn-outline" onclick="closeConfirm()">Batal</button>
       <button id="confirm-ok-btn" class="btn">Lanjutkan</button>
     </div>
+  </div>
+</div>
+
+<!-- ==================== MODE PRESENTASI / BAHAS ==================== -->
+<div id="pres-overlay" class="hidden">
+  <div class="pres-topbar">
+    <div class="pres-topbar-left">
+      <div id="pres-title" class="pres-topbar-title">Mode Bahas</div>
+      <div id="pres-subtitle" class="pres-topbar-sub"></div>
+    </div>
+    <div class="pres-topbar-right">
+      <span id="pres-counter" class="badge badge-warn" style="font-size:12px; padding:5px 12px;">Ringkasan</span>
+      <button id="pres-btn-overview" class="btn btn-white btn-sm hidden" onclick="showPresOverview()">Daftar Sub-Topik</button>
+      <button class="btn btn-danger btn-sm" onclick="closePresentation()">Tutup (Esc)</button>
+    </div>
+  </div>
+  <div class="pres-body">
+    <div id="pres-wrap" class="pres-wrap"></div>
+  </div>
+  <div id="pres-footer" class="pres-footer hidden">
+    <button id="pres-btn-prev" class="btn btn-outline" onclick="presPrev()">← Sebelumnya</button>
+    <div class="btn-row">
+      <button id="pres-btn-stats" class="btn btn-warn" onclick="presToggleStats()">Tampilkan Sebaran</button>
+      <button id="pres-btn-key" class="btn btn-ok" onclick="presToggleKey()">Tampilkan Kunci</button>
+    </div>
+    <span class="pres-shortcut-hint">← → geser • S sebaran • K kunci • Esc tutup</span>
+    <button id="pres-btn-next" class="btn" onclick="presNext()">Berikutnya →</button>
   </div>
 </div>
 
@@ -2317,6 +2675,523 @@
         } catch (err) { showErr(err); }
       };
     });
+  }
+    // ================== ANALISIS SUB-TOPIK & MODE BAHAS ==================
+  let analisisCache = null;
+  let presState = {
+    open: false,
+    mode: 'overview', // 'overview' | 'slide'
+    label: '',
+    slides: [],
+    index: 0,
+    showStats: false,
+    showKey: false,
+    bound: false
+  };
+
+  function makeSoalStatEntry_(q) {
+    const topikLabel = String(q.topik || '').trim() || 'Umum';
+    return {
+      id_soal: String(q.id_soal),
+      topikLabel: topikLabel,
+      topikKey: topikLabel.toLowerCase(),
+      pertanyaan: String(q.pertanyaan || ''),
+      gambar_url: String(q.gambar_url || ''),
+      opsi_a: String(q.opsi_a || ''),
+      opsi_b: String(q.opsi_b || ''),
+      opsi_c: String(q.opsi_c || ''),
+      opsi_d: String(q.opsi_d || ''),
+      kunci: String(q.kunci || '').toUpperCase(),
+      benar: 0,
+      salah: 0,
+      total: 0,
+      counts: { A: 0, B: 0, C: 0, D: 0, KOSONG: 0 }
+    };
+  }
+
+  function buildAnalisisData_(postId, kelasFilter) {
+    const post = adminData.posts.find(p => String(p.id_post) === String(postId));
+    if (!post) return null;
+
+    const tipePost = String(post.tipe).toLowerCase();
+    const bankById = {};
+    adminData.soal.forEach(s => { bankById[String(s.id_soal)] = s; });
+
+    const statMap = {};
+    adminData.soal
+      .filter(s => String(s.tipe).toLowerCase() === tipePost && matchKodeClient(post.kode_paket, s.kode_paket))
+      .forEach(s => {
+        statMap[String(s.id_soal)] = makeSoalStatEntry_(s);
+      });
+
+    const nilaiAktif = adminData.nilai.filter(n =>
+      String(n.status_aktif) === 'aktif' &&
+      String(n.id_post) === String(postId) &&
+      (!kelasFilter || String(n.kelas) === String(kelasFilter))
+    );
+
+    let siswaWithDetail = 0;
+    let missingDetail = 0;
+    let totalAnswers = 0;
+    let totalBenar = 0;
+
+    nilaiAktif.forEach(n => {
+      let arr = null;
+      try {
+        arr = JSON.parse(String(n.detail_json || ''));
+      } catch (e) {
+        arr = null;
+      }
+      if (!Array.isArray(arr) || arr.length === 0) {
+        missingDetail++;
+        return;
+      }
+      siswaWithDetail++;
+      arr.forEach(d => {
+        const idSoal = String(d && d.id !== undefined ? d.id : '');
+        if (!idSoal) return;
+        if (!statMap[idSoal]) {
+          if (!bankById[idSoal]) return;
+          statMap[idSoal] = makeSoalStatEntry_(bankById[idSoal]);
+        }
+        const st = statMap[idSoal];
+        const j = String(d.j || '').toUpperCase();
+        if (['A', 'B', 'C', 'D'].includes(j)) st.counts[j]++;
+        else st.counts.KOSONG++;
+
+        if (Number(d.ok) === 1) {
+          st.benar++;
+          totalBenar++;
+        } else {
+          st.salah++;
+        }
+        st.total++;
+        totalAnswers++;
+      });
+    });
+
+    const allQuestions = Object.values(statMap).map(st => {
+      st.benarPct = st.total > 0 ? Math.round((st.benar / st.total) * 100) : 0;
+      st.salahPct = st.total > 0 ? Math.round((st.salah / st.total) * 100) : 0;
+      return st;
+    });
+
+    const topicMap = {};
+    allQuestions.forEach(st => {
+      if (!topicMap[st.topikKey]) {
+        topicMap[st.topikKey] = {
+          key: st.topikKey,
+          label: st.topikLabel,
+          benar: 0,
+          salah: 0,
+          total: 0,
+          questions: []
+        };
+      }
+      const tp = topicMap[st.topikKey];
+      tp.benar += st.benar;
+      tp.salah += st.salah;
+      tp.total += st.total;
+      tp.questions.push(st);
+    });
+
+    const sortQuestions = (list) => list.slice().sort((a, b) => {
+      if ((a.total > 0) !== (b.total > 0)) return a.total > 0 ? -1 : 1;
+      if (b.salahPct !== a.salahPct) return b.salahPct - a.salahPct;
+      if (b.total !== a.total) return b.total - a.total;
+      return a.id_soal.localeCompare(b.id_soal);
+    });
+
+    const topics = Object.values(topicMap).map(tp => {
+      tp.benarPct = tp.total > 0 ? Math.round((tp.benar / tp.total) * 100) : 0;
+      tp.salahPct = tp.total > 0 ? Math.round((tp.salah / tp.total) * 100) : 0;
+      tp.questions = sortQuestions(tp.questions);
+      return tp;
+    }).sort((a, b) => {
+      if ((a.total > 0) !== (b.total > 0)) return a.total > 0 ? -1 : 1;
+      if (b.salahPct !== a.salahPct) return b.salahPct - a.salahPct;
+      if (b.total !== a.total) return b.total - a.total;
+      return a.label.localeCompare(b.label);
+    });
+
+    return {
+      post: post,
+      kelasFilter: kelasFilter || 'Semua Kelas',
+      siswaTotal: nilaiAktif.length,
+      siswaWithDetail: siswaWithDetail,
+      missingDetail: missingDetail,
+      totalAnswers: totalAnswers,
+      totalBenar: totalBenar,
+      avgBenarPct: totalAnswers > 0 ? Math.round((totalBenar / totalAnswers) * 100) : 0,
+      topics: topics,
+      allQuestionsSorted: sortQuestions(allQuestions)
+    };
+  }
+
+  function renderAdminAnalisis() {
+    const postEl = document.getElementById('a-filter-post');
+    const kelasEl = document.getElementById('a-filter-kelas');
+    const statsEl = document.getElementById('a-stats');
+    const contentEl = document.getElementById('a-content');
+    const btnPres = document.getElementById('btn-start-pres');
+    if (!postEl || !contentEl) return;
+
+    const fp = postEl.value;
+    const fk = kelasEl.value;
+
+    if (!fp) {
+      analisisCache = null;
+      btnPres.disabled = true;
+      statsEl.innerHTML = '';
+      contentEl.innerHTML = '<p style="color:var(--muted); margin:8px 0;">Pilih <strong>Tugas / Ujian</strong> di atas untuk melihat ringkasan sub-topik dan membuka Mode Bahas.</p>';
+      return;
+    }
+
+    const data = buildAnalisisData_(fp, fk);
+    analisisCache = data;
+    if (!data || data.allQuestionsSorted.length === 0) {
+      btnPres.disabled = true;
+      statsEl.innerHTML = '';
+      contentEl.innerHTML = '<p style="color:var(--muted); margin:8px 0;">Belum ada bank soal yang cocok untuk postingan ini.</p>';
+      return;
+    }
+
+    btnPres.disabled = false;
+    const weakest = data.topics.find(t => t.total > 0);
+    statsEl.innerHTML =
+      '<div class="kpi"><div class="num">' + data.siswaWithDetail + '</div><div class="lbl">Siswa Dianalisis</div></div>' +
+      '<div class="kpi"><div class="num">' + data.totalAnswers + '</div><div class="lbl">Total Jawaban</div></div>' +
+      '<div class="kpi"><div class="num" style="color:var(--ok);">' + data.avgBenarPct + '%</div><div class="lbl">Rata-rata Benar</div></div>' +
+      '<div class="kpi"><div class="num" style="font-size:17px; color:var(--danger);">' + (weakest ? esc(weakest.label) + ' (' + weakest.salahPct + '% salah)' : '-') + '</div><div class="lbl">Sub-Topik Terlemah</div></div>';
+
+    let html = '';
+    if (data.missingDetail > 0) {
+      html += '<div class="analisis-warn">Ada <strong>' + data.missingDetail + '</strong> nilai lama yang belum memiliki rincian jawaban per soal (tersimpan sebelum fitur analisis aktif).</div>';
+    }
+    if (data.siswaWithDetail === 0) {
+      html += '<div class="analisis-warn">Belum ada data jawaban masuk untuk filter kelas ini. Bank soal di bawah tetap bisa dibuka melalui <strong>Mulai Mode Bahas</strong>.</div>';
+    }
+
+    html += '<div class="btn-row" style="margin-bottom:12px;">' +
+      '<button class="btn btn-sm btn-outline act-pres-all">Bahas Semua Soal (' + data.allQuestionsSorted.length + ')</button>' +
+      '</div>';
+
+    html += data.topics.map((tp, tIdx) => {
+      const barSalah = tp.total > 0 ? tp.salahPct : 0;
+      const barBenar = tp.total > 0 ? (100 - tp.salahPct) : 0;
+      const qHtml = tp.questions.map((q, qIdx) => {
+        const isZero = q.total === 0;
+        const isHighErr = q.total > 0 && q.salahPct >= 50;
+        const cls = 'topic-q-item' + (isZero ? ' zero-ans' : (isHighErr ? ' high-err' : ''));
+        const normImg = normalizeImgClient(q.gambar_url);
+        const imgHtml = normImg
+          ? '<img class="tbl-thumb" style="width:120px; height:84px;" src="' + esc(normImg) + '" data-orig="' + esc(q.gambar_url) + '" alt="Gambar soal" onerror="handleImgError(this)">' +
+            '<span class="img-err-note hidden" style="color:var(--danger); font-size:11.5px;">[Gambar gagal dimuat]</span>'
+          : '';
+        const statusBadge = isZero
+          ? '<span class="badge badge-gray">Belum didapat siswa (0)</span>'
+          : '<span class="badge ' + (isHighErr ? 'badge-ujian' : 'badge-ok') + '">Benar ' + q.benar + ' dari ' + q.total + ' siswa (' + q.benarPct + '%)</span>' +
+            (q.total < 5 ? ' <span class="badge badge-warn">Sampel kecil</span>' : '');
+        const distHtml = ['A', 'B', 'C', 'D'].map(k => {
+          const cnt = q.counts[k];
+          const pct = q.total > 0 ? Math.round((cnt / q.total) * 100) : 0;
+          const isKey = q.kunci === k;
+          return '<div class="opt-dist-item' + (isKey ? ' is-key' : '') + '">' +
+            '<div class="opt-dist-top">' +
+              '<span><strong>' + k + '.</strong> ' + esc(q['opsi_' + k.toLowerCase()]) + (isKey ? ' <strong style="color:var(--ok);">[Kunci]</strong>' : '') + '</span>' +
+              '<span style="white-space:nowrap;"><strong>' + cnt + '</strong> (' + pct + '%)</span>' +
+            '</div>' +
+            '<div class="opt-dist-bar"><div class="opt-dist-fill ' + k + '" style="width:' + pct + '%;"></div></div>' +
+          '</div>';
+        }).join('');
+
+        return '<div class="' + cls + '">' +
+          '<div class="topic-q-head">' +
+            '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
+              '<strong>Soal ' + (qIdx + 1) + '</strong>' +
+              statusBadge +
+            '</div>' +
+            '<button class="btn btn-sm btn-outline act-pres-jump" data-topic="' + esc(tp.key) + '" data-idx="' + qIdx + '">Tampilkan Slide</button>' +
+          '</div>' +
+          '<div class="topic-q-text">' + esc(q.pertanyaan || (normImg ? 'Perhatikan gambar berikut!' : '')) + '</div>' +
+          imgHtml +
+          '<div class="opt-dist-grid">' + distHtml + '</div>' +
+          (q.counts.KOSONG > 0 ? '<div style="font-size:12px; color:var(--muted); margin-top:6px;">Tidak dijawab / kosong: <strong>' + q.counts.KOSONG + '</strong> siswa</div>' : '') +
+        '</div>';
+      }).join('');
+
+      return '<details class="topic-card"' + (tIdx === 0 && tp.total > 0 ? ' open' : '') + '>' +
+        '<summary>' +
+          '<div class="topic-sum-left">' +
+            '<div class="topic-sum-title">' +
+              '<span class="badge-topik">' + esc(tp.label) + '</span>' +
+              (tp.total > 0
+                ? '<span style="color:' + (tp.salahPct >= 50 ? 'var(--danger)' : 'var(--primary-dark)') + ';">Salah ' + tp.salahPct + '%</span>'
+                : '<span style="color:var(--muted);">Belum ada jawaban</span>') +
+            '</div>' +
+            '<div class="topic-sum-meta">' +
+              tp.questions.length + ' soal di bank • ' +
+              (tp.total > 0 ? 'Benar ' + tp.benar + ' / ' + tp.total + ' jawaban (Salah ' + tp.salah + ')' : '0 jawaban masuk') +
+            '</div>' +
+            '<div class="topic-bar-track">' +
+              '<div class="topic-bar-salah" style="width:' + barSalah + '%;"></div>' +
+              '<div class="topic-bar-benar" style="width:' + barBenar + '%;"></div>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="btn btn-sm btn-ok act-pres-topic" data-topic="' + esc(tp.key) + '">Bahas Sub-Topik</button>' +
+        '</summary>' +
+        '<div class="topic-q-list">' + qHtml + '</div>' +
+      '</details>';
+    }).join('');
+
+    contentEl.innerHTML = html;
+
+    contentEl.querySelectorAll('img.tbl-thumb').forEach(img => {
+      img.onclick = () => openImgZoom(img.currentSrc || img.src, img.dataset.orig);
+    });
+    const allBtn = contentEl.querySelector('.act-pres-all');
+    if (allBtn) allBtn.onclick = () => openPresentation('__ALL__', 0);
+
+    contentEl.querySelectorAll('.act-pres-topic').forEach(b => {
+      b.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openPresentation(b.dataset.topic, 0);
+      };
+    });
+    contentEl.querySelectorAll('.act-pres-jump').forEach(b => {
+      b.onclick = () => openPresentation(b.dataset.topic, Number(b.dataset.idx) || 0);
+    });
+  }
+
+  function openPresentation(topicKey, startIndex) {
+    if (!analisisCache) {
+      showToast('Pilih Tugas / Ujian terlebih dahulu.', 'err');
+      return;
+    }
+    presState.open = true;
+    presState.showStats = false;
+    presState.showKey = false;
+    document.getElementById('pres-overlay').classList.remove('hidden');
+    document.getElementById('pres-title').innerText = analisisCache.post.judul;
+    document.getElementById('pres-subtitle').innerText =
+      'Kelas: ' + analisisCache.kelasFilter + ' • Mode Bahas (' + String(analisisCache.post.tipe).toUpperCase() + ')';
+    bindPresKeys_();
+
+    if (topicKey === '__ALL__') {
+      presState.mode = 'slide';
+      presState.label = 'Semua Sub-Topik';
+      presState.slides = analisisCache.allQuestionsSorted;
+      presState.index = Math.max(0, Math.min(startIndex || 0, presState.slides.length - 1));
+      renderPresSlide_();
+    } else if (topicKey) {
+      const tp = analisisCache.topics.find(t => t.key === topicKey);
+      if (!tp || tp.questions.length === 0) {
+        showPresOverview();
+        return;
+      }
+      presState.mode = 'slide';
+      presState.label = tp.label;
+      presState.slides = tp.questions;
+      presState.index = Math.max(0, Math.min(startIndex || 0, presState.slides.length - 1));
+      renderPresSlide_();
+    } else {
+      showPresOverview();
+    }
+  }
+
+  function showPresOverview() {
+    if (!analisisCache) return;
+    presState.mode = 'overview';
+    presState.showStats = false;
+    presState.showKey = false;
+    document.getElementById('pres-counter').innerText = 'Ringkasan Sub-Topik';
+    document.getElementById('pres-btn-overview').classList.add('hidden');
+    document.getElementById('pres-footer').classList.add('hidden');
+
+    const wrap = document.getElementById('pres-wrap');
+    wrap.innerHTML =
+      '<div class="pres-slide-card">' +
+        '<h2 style="margin:0 0 4px; color:var(--primary-dark);">Ringkasan Sub-Topik — ' + esc(analisisCache.kelasFilter) + '</h2>' +
+        '<p style="margin:0; color:var(--muted); font-size:15px;">' +
+          'Berdasarkan <strong>' + analisisCache.siswaWithDetail + '</strong> siswa (' + analisisCache.totalAnswers + ' jawaban). Klik sub-topik untuk mulai membahas soal.' +
+        '</p>' +
+        '<div class="pres-overview-grid">' +
+          analisisCache.topics.map(tp => {
+            const isWeak = tp.total > 0 && tp.salahPct >= 50;
+            return '<button type="button" class="pres-topic-tile' + (isWeak ? ' weak' : '') + '" data-topic="' + esc(tp.key) + '">' +
+              '<span class="badge-topik">' + esc(tp.label) + '</span>' +
+              '<div class="pres-tile-pct" style="color:' + (tp.total === 0 ? '#64748B' : (isWeak ? 'var(--danger)' : 'var(--primary-dark)')) + ';">' +
+                (tp.total > 0 ? tp.salahPct + '% Salah' : 'Belum ada') +
+              '</div>' +
+              '<div style="font-size:13.5px; color:var(--muted);">' +
+                tp.questions.length + ' soal bank • ' + (tp.total > 0 ? 'Benar ' + tp.benar + ' / ' + tp.total + ' jawaban' : '0 jawaban') +
+              '</div>' +
+              '<div class="topic-bar-track" style="margin-top:10px;">' +
+                '<div class="topic-bar-salah" style="width:' + (tp.total > 0 ? tp.salahPct : 0) + '%;"></div>' +
+                '<div class="topic-bar-benar" style="width:' + (tp.total > 0 ? (100 - tp.salahPct) : 0) + '%;"></div>' +
+              '</div>' +
+            '</button>';
+          }).join('') +
+        '</div>' +
+        '<div style="margin-top:20px; display:flex; justify-content:center;">' +
+          '<button class="btn act-pres-all-tile" style="padding:12px 24px;">Bahas Semua Soal (Urut Tersulit)</button>' +
+        '</div>' +
+      '</div>';
+
+    wrap.querySelectorAll('.pres-topic-tile').forEach(btn => {
+      btn.onclick = () => openPresentation(btn.dataset.topic, 0);
+    });
+    const allBtn = wrap.querySelector('.act-pres-all-tile');
+    if (allBtn) allBtn.onclick = () => openPresentation('__ALL__', 0);
+  }
+
+  function renderPresSlide_() {
+    const q = presState.slides[presState.index];
+    if (!q) {
+      showPresOverview();
+      return;
+    }
+
+    const revealStats = presState.showStats || presState.showKey;
+    document.getElementById('pres-counter').innerText =
+      presState.label + ' • ' + (presState.index + 1) + ' / ' + presState.slides.length;
+    document.getElementById('pres-btn-overview').classList.remove('hidden');
+    document.getElementById('pres-footer').classList.remove('hidden');
+
+    document.getElementById('pres-btn-prev').disabled = presState.index === 0;
+    document.getElementById('pres-btn-next').disabled = presState.index >= presState.slides.length - 1;
+    document.getElementById('pres-btn-stats').innerText = presState.showStats ? 'Sembunyikan Sebaran' : 'Tampilkan Sebaran';
+    document.getElementById('pres-btn-key').innerText = presState.showKey ? 'Sembunyikan Kunci' : 'Tampilkan Kunci';
+
+    let statBadge = '';
+    if (q.total === 0) {
+      statBadge = '<span class="badge badge-gray" style="font-size:12px;">Belum didapat siswa (0)</span>';
+    } else if (presState.showKey) {
+      statBadge = '<span class="badge ' + (q.salahPct >= 50 ? 'badge-ujian' : 'badge-ok') + '" style="font-size:12.5px; padding:5px 12px;">Benar ' + q.benar + ' dari ' + q.total + ' siswa (' + q.benarPct + '%)</span>';
+    } else if (presState.showStats) {
+      statBadge = '<span class="badge badge-tugas" style="font-size:12.5px; padding:5px 12px;">Total penjawab: ' + q.total + ' siswa</span>';
+    } else {
+      statBadge = '<span class="badge badge-gray" style="font-size:12px;">Diskusi dulu sebelum buka kunci</span>';
+    }
+
+    const normImg = normalizeImgClient(q.gambar_url);
+    const imgHtml = normImg
+      ? '<div class="pres-img-wrap">' +
+          '<img id="pres-q-img" src="' + esc(normImg) + '" data-orig="' + esc(q.gambar_url) + '" alt="Gambar soal" onerror="handleImgError(this)">' +
+          '<div class="img-err-note hidden" style="color:var(--danger); font-size:13px;">Gambar gagal dimuat.</div>' +
+        '</div>'
+      : '';
+
+    const optsHtml = ['A', 'B', 'C', 'D'].map(k => {
+      const cnt = q.counts[k];
+      const pct = q.total > 0 ? Math.round((cnt / q.total) * 100) : 0;
+      const isKey = q.kunci === k;
+      const cls = ['pres-opt'];
+      if (presState.showKey) cls.push(isKey ? 'reveal-correct' : 'reveal-dim');
+
+      const distBlock = revealStats
+        ? '<div class="pres-opt-stat">' +
+            '<div style="display:flex; justify-content:space-between;">' +
+              '<span>' + (presState.showKey && isKey ? 'KUNCI BENAR' : 'Dipilih siswa') + '</span>' +
+              '<span>' + cnt + ' siswa (' + pct + '%)</span>' +
+            '</div>' +
+            '<div class="pres-opt-bar"><div class="opt-dist-fill ' + k + '" style="width:' + pct + '%;"></div></div>' +
+          '</div>'
+        : '';
+
+      return '<div class="' + cls.join(' ') + '">' +
+        '<div class="pres-opt-row">' +
+          '<span class="pres-shape ' + k + '">' + SHAPES[k] + '</span>' +
+          '<span><strong>' + k + '.</strong> ' + esc(q['opsi_' + k.toLowerCase()]) + '</span>' +
+        '</div>' +
+        distBlock +
+      '</div>';
+    }).join('');
+
+    const wrap = document.getElementById('pres-wrap');
+    wrap.innerHTML =
+      '<div class="pres-slide-card">' +
+        '<div class="pres-slide-head">' +
+          '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
+            '<span class="badge-topik" style="font-size:12px; padding:4px 12px;">' + esc(q.topikLabel) + '</span>' +
+            '<span style="color:var(--muted); font-weight:700;">Soal ' + (presState.index + 1) + ' dari ' + presState.slides.length + '</span>' +
+          '</div>' +
+          statBadge +
+        '</div>' +
+        '<div class="pres-q-text">' + esc(q.pertanyaan || (normImg ? 'Perhatikan gambar berikut!' : '')) + '</div>' +
+        imgHtml +
+        '<div class="pres-opts">' + optsHtml + '</div>' +
+        (revealStats && q.counts.KOSONG > 0
+          ? '<div style="margin-top:12px; font-size:13.5px; color:var(--muted); text-align:right;">Tidak dijawab / kosong: <strong>' + q.counts.KOSONG + '</strong> siswa</div>'
+          : '') +
+      '</div>';
+
+    const imgEl = document.getElementById('pres-q-img');
+    if (imgEl) {
+      imgEl.onclick = () => openImgZoom(imgEl.currentSrc || imgEl.src, q.gambar_url);
+    }
+    document.querySelector('.pres-body').scrollTop = 0;
+  }
+
+  function presNext() {
+    if (presState.mode !== 'slide' || presState.index >= presState.slides.length - 1) return;
+    presState.index++;
+    presState.showStats = false;
+    presState.showKey = false;
+    renderPresSlide_();
+  }
+  function presPrev() {
+    if (presState.mode !== 'slide' || presState.index <= 0) return;
+    presState.index--;
+    presState.showStats = false;
+    presState.showKey = false;
+    renderPresSlide_();
+  }
+  function presToggleStats() {
+    if (presState.mode !== 'slide') return;
+    presState.showStats = !presState.showStats;
+    renderPresSlide_();
+  }
+  function presToggleKey() {
+    if (presState.mode !== 'slide') return;
+    presState.showKey = !presState.showKey;
+    renderPresSlide_();
+  }
+  function closePresentation() {
+    presState.open = false;
+    unbindPresKeys_();
+    const el = document.getElementById('pres-overlay');
+    if (el) el.classList.add('hidden');
+  }
+
+  function onPresKeyDown_(e) {
+    if (!presState.open) return;
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+    const zoomOpen = !document.getElementById('modal-img-zoom').classList.contains('hidden');
+    if (e.key === 'Escape') {
+      if (zoomOpen) closeImgZoom();
+      else closePresentation();
+      return;
+    }
+    if (zoomOpen || presState.mode !== 'slide') return;
+
+    if (e.key === 'ArrowRight') presNext();
+    else if (e.key === 'ArrowLeft') presPrev();
+    else if (e.key === 's' || e.key === 'S') presToggleStats();
+    else if (e.key === 'k' || e.key === 'K') presToggleKey();
+  }
+  function bindPresKeys_() {
+    if (presState.bound) return;
+    presState.bound = true;
+    document.addEventListener('keydown', onPresKeyDown_);
+  }
+  function unbindPresKeys_() {
+    if (!presState.bound) return;
+    presState.bound = false;
+    document.removeEventListener('keydown', onPresKeyDown_);
   }
 </script>
 </body>
