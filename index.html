@@ -2884,12 +2884,8 @@
     }
   }
 
-  function renderAdminAnalisis() {
-    syncAnalisisDropdowns_(); // <-- tambahkan baris ini di paling atas fungsi
-    const postEl = document.getElementById('a-filter-post');
-    // ... biarkan sisa isi renderAdminAnalisis() seperti sebelumnya ...
-
-  function renderAdminAnalisis() {
+    function renderAdminAnalisis() {
+    syncAnalisisDropdowns_();
     const postEl = document.getElementById('a-filter-post');
     const kelasEl = document.getElementById('a-filter-kelas');
     const statsEl = document.getElementById('a-stats');
@@ -2898,12 +2894,12 @@
     if (!postEl || !contentEl) return;
 
     const fp = postEl.value;
-    const fk = kelasEl.value;
+    const fk = kelasEl ? kelasEl.value : '';
 
     if (!fp) {
       analisisCache = null;
-      btnPres.disabled = true;
-      statsEl.innerHTML = '';
+      if (btnPres) btnPres.disabled = true;
+      if (statsEl) statsEl.innerHTML = '';
       contentEl.innerHTML = '<p style="color:var(--muted); margin:8px 0;">Pilih <strong>Tugas / Ujian</strong> di atas untuk melihat ringkasan sub-topik dan membuka Mode Bahas.</p>';
       return;
     }
@@ -2911,19 +2907,21 @@
     const data = buildAnalisisData_(fp, fk);
     analisisCache = data;
     if (!data || data.allQuestionsSorted.length === 0) {
-      btnPres.disabled = true;
-      statsEl.innerHTML = '';
+      if (btnPres) btnPres.disabled = true;
+      if (statsEl) statsEl.innerHTML = '';
       contentEl.innerHTML = '<p style="color:var(--muted); margin:8px 0;">Belum ada bank soal yang cocok untuk postingan ini.</p>';
       return;
     }
 
-    btnPres.disabled = false;
+    if (btnPres) btnPres.disabled = false;
     const weakest = data.topics.find(t => t.total > 0);
-    statsEl.innerHTML =
-      '<div class="kpi"><div class="num">' + data.siswaWithDetail + '</div><div class="lbl">Siswa Dianalisis</div></div>' +
-      '<div class="kpi"><div class="num">' + data.totalAnswers + '</div><div class="lbl">Total Jawaban</div></div>' +
-      '<div class="kpi"><div class="num" style="color:var(--ok);">' + data.avgBenarPct + '%</div><div class="lbl">Rata-rata Benar</div></div>' +
-      '<div class="kpi"><div class="num" style="font-size:17px; color:var(--danger);">' + (weakest ? esc(weakest.label) + ' (' + weakest.salahPct + '% salah)' : '-') + '</div><div class="lbl">Sub-Topik Terlemah</div></div>';
+    if (statsEl) {
+      statsEl.innerHTML =
+        '<div class="kpi"><div class="num">' + data.siswaWithDetail + '</div><div class="lbl">Siswa Dianalisis</div></div>' +
+        '<div class="kpi"><div class="num">' + data.totalAnswers + '</div><div class="lbl">Total Jawaban</div></div>' +
+        '<div class="kpi"><div class="num" style="color:var(--ok);">' + data.avgBenarPct + '%</div><div class="lbl">Rata-rata Benar</div></div>' +
+        '<div class="kpi"><div class="num" style="font-size:17px; color:var(--danger);">' + (weakest ? esc(weakest.label) + ' (' + weakest.salahPct + '% salah)' : '-') + '</div><div class="lbl">Sub-Topik Terlemah</div></div>';
+    }
 
     let html = '';
     if (data.missingDetail > 0) {
