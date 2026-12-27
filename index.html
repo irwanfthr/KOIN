@@ -2175,6 +2175,7 @@
     }
     if (id === 'tab-log') toggleLogAutoRefresh();
     else clearInterval(logAutoInt);
+    if (tabId === 'tab-analisis') renderAdminAnalisis();
   }
 
   function toggleLogAutoRefresh() {
@@ -2827,6 +2828,66 @@
       allQuestionsSorted: sortQuestions(allQuestions)
     };
   }
+
+    function syncAnalisisDropdowns_() {
+    if (typeof adminData === 'undefined' || !adminData) return;
+
+    // 1. Dropdown Kelas
+    const aKSel = document.getElementById('a-filter-kelas');
+    if (aKSel) {
+      const curK = aKSel.value;
+      const kelasSet = new Set();
+      (adminData.users || []).forEach(u => {
+        const k = String(u.kelas || '').trim();
+        if (k && String(u.role || 'siswa').toLowerCase() !== 'admin') kelasSet.add(k);
+      });
+      (adminData.nilai || []).forEach(n => {
+        const k = String(n.kelas || '').trim();
+        if (k) kelasSet.add(k);
+      });
+      const kelasList = [...kelasSet].sort();
+      const kSig = JSON.stringify(kelasList);
+      if (aKSel.dataset.sig !== kSig) {
+        aKSel.innerHTML = '<option value="">Semua Kelas</option>' +
+          kelasList.map(k => '<option value="' + esc(k) + '">' + esc(k) + '</option>').join('');
+        aKSel.dataset.sig = kSig;
+        if (kelasList.includes(curK)) aKSel.value = curK;
+      }
+    }
+
+    // 2. Dropdown Tugas / Ujian (Postingan)
+    const aPSel = document.getElementById('a-filter-post');
+    if (aPSel) {
+      const curP = aPSel.value;
+      const posts = Array.isArray(adminData.posts) ? adminData.posts : [];
+      const pSig = JSON.stringify(posts.map(p => [String(p.id_post), String(p.tipe || ''), String(p.judul || '')]));
+      if (aPSel.dataset.sig !== pSig) {
+        aPSel.innerHTML = '<option value="">-- Pilih Postingan --</option>' +
+          posts.map(p =>
+            '<option value="' + esc(p.id_post) + '">[' + esc(String(p.tipe || '').toUpperCase()) + '] ' + esc(p.judul || '') + '</option>'
+          ).join('');
+        aPSel.dataset.sig = pSig;
+        if (posts.some(p => String(p.id_post) === String(curP))) aPSel.value = curP;
+      }
+    }
+
+    // 3. Saran Sub-Topik di form Bank Soal
+    const dl = document.getElementById('topik-suggestions');
+    if (dl) {
+      const soal = Array.isArray(adminData.soal) ? adminData.soal : [];
+      const topiks = [...new Set(soal.map(s => String(s.topik || '').trim()).filter(Boolean))].sort();
+      const dlSig = JSON.stringify(topiks);
+      if (dl.dataset.sig !== dlSig) {
+        dl.innerHTML = topiks.map(t => '<option value="' + esc(t) + '"></option>').join('');
+        dl.dataset.sig = dlSig;
+      }
+    }
+  }
+
+  function renderAdminAnalisis() {
+    syncAnalisisDropdowns_(); // <-- tambahkan baris ini di paling atas fungsi
+    const postEl = document.getElementById('a-filter-post');
+    // ... biarkan sisa isi renderAdminAnalisis() seperti sebelumnya ...
 
   function renderAdminAnalisis() {
     const postEl = document.getElementById('a-filter-post');
