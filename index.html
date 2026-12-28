@@ -3812,7 +3812,13 @@
     const openTabEl = document.getElementById('mp-open-tab');
     const bodyEl = document.getElementById('mp-body');
     const footEl = document.getElementById('mp-foot');
-    if (!overlay || !bodyEl) return;
+    if (!overlay || !bodyEl) {
+      if (typeof showToast === 'function') {
+        showToast('Elemen modal preview (#materi-preview-overlay / #mp-body) tidak ditemukan.', 'err');
+      }
+      console.error('Preview element missing:', { overlay, bodyEl });
+      return;
+    }
 
     const meta = getMateriJenisMeta_(p.materi_jenis);
     const info = parseMateriPreview_(p.materi_url);
@@ -3930,5 +3936,24 @@
     fillMateriForm_(null);
   }
 </script>
+  <div id="materi-preview-overlay" class="hidden" onclick="if (event.target === this) closeMateriPreview()">
+  <div class="mp-box">
+    <div class="mp-head">
+      <div class="mp-head-left">
+        <div id="mp-title" class="mp-title">Materi Belajar</div>
+        <div id="mp-badges" class="mp-badges"></div>
+      </div>
+      <div class="mp-head-right">
+        <a id="mp-open-tab" class="btn btn-sm btn-outline hidden" href="#" target="_blank" rel="noopener noreferrer">Buka Tab Baru</a>
+        <button type="button" class="btn btn-sm btn-danger" onclick="closeMateriPreview()">Tutup</button>
+      </div>
+    </div>
+    <div id="mp-body" class="mp-body"></div>
+    <div id="mp-foot" class="mp-foot hidden">
+      <span>Jika dokumen atau video tidak muncul, klik <strong>Buka Tab Baru</strong> di atas.</span>
+      <span>Tekan <strong>Esc</strong> untuk menutup.</span>
+    </div>
+  </div>
+</div>
 </body>
 </html>
