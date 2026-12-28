@@ -836,8 +836,8 @@
       <h2 style="margin:6px 0 4px; color:var(--primary-dark); font-size:20px;">Kelas Online Informatika</h2>
       <small style="color:var(--muted); font-size:13px;">Siswa masuk menggunakan NISN sebagai Username dan Password awal.</small>
     </div>
-    <label for="login-nisn">NISN / Username</label>
-    <input type="text" id="login-nisn" placeholder="Masukkan NISN atau username" autocomplete="username" onkeydown="if(event.key==='Enter') doLogin()">
+    <label for="login-nisn">Username</label>
+    <input type="text" id="login-nisn" placeholder="Masukkan username" autocomplete="username" onkeydown="if(event.key==='Enter') doLogin()">
     <label for="login-pass">Password</label>
     <input type="password" id="login-pass" placeholder="Masukkan password" autocomplete="current-password" onkeydown="if(event.key==='Enter') doLogin()">
     <button id="login-btn" class="btn" style="width:100%; margin-top:10px; padding:12px;" onclick="doLogin()">Masuk</button>
@@ -1925,7 +1925,7 @@
         'Benar: <strong>' + res.benar + ' / ' + res.total + '</strong><br>' +
         'Skor Awal: <strong>' + res.skorAwal + '</strong><br>' +
         (res.potonganTelat > 0 ? 'Potongan Terlambat: <strong style="color:var(--danger);">-' + res.potonganTelat + '</strong><br>' : '') +
-        'Nilai sudah tersimpan otomatis ke database.';
+        'Nilai sudah tersimpan.';
       activeQuiz = null;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
