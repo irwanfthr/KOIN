@@ -809,6 +809,222 @@
       #lock-overlay h1 { font-size: 22px; }
       #lock-timer { font-size: 40px; }
     }
+        /* ==================== MATERI & FILTER BAR ==================== */
+    .post-filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 12px 0 14px;
+    }
+    .filter-pill {
+      appearance: none;
+      border: 1.5px solid #CBD5E1;
+      background: #fff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .filter-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+    .filter-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .filter-count {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #F1F5F9;
+      color: var(--muted);
+    }
+    .filter-pill.active .filter-count {
+      background: rgba(255, 255, 255, 0.24);
+      color: #fff;
+    }
+
+    .badge-materi {
+      background: #0F766E;
+      color: #fff;
+    }
+    .badge-jenis {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      background: #E2E8F0;
+      color: #334155;
+    }
+    .badge-jenis.ppt { background: #FFEDD5; color: #C2410C; }
+    .badge-jenis.ukbm { background: #DBEAFE; color: #1D4ED8; }
+    .badge-jenis.pdf { background: #FEE2E2; color: #B91C1C; }
+    .badge-jenis.video { background: #FCE7F3; color: #BE185D; }
+    .badge-jenis.link { background: #E0F2FE; color: #0369A1; }
+    .badge-jenis.teks { background: #DCFCE7; color: #15803D; }
+
+    #post-materi-fields {
+      margin-top: 10px;
+      padding: 14px;
+      background: #F0FDFA;
+      border: 1px solid #99F6E4;
+      border-radius: 12px;
+    }
+    .materi-help {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .materi-card {
+      background: #fff;
+      border: 1px solid #CBD5E1;
+      border-left: 5px solid #0F766E;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .materi-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .materi-title {
+      margin: 4px 0 6px;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .materi-note {
+      font-size: 13.5px;
+      color: #475569;
+      line-height: 1.5;
+      margin: 0 0 12px;
+      white-space: pre-wrap;
+    }
+    .materi-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Modal Preview Materi (Drive / YouTube / Catatan) */
+    #materi-preview-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 1080;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .mp-box {
+      background: #fff;
+      width: 100%;
+      max-width: 980px;
+      max-height: 92dvh;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .mp-head {
+      background: var(--primary-dark);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .mp-head-left { min-width: 0; flex: 1; }
+    .mp-title { font-size: 16px; font-weight: 800; line-height: 1.3; }
+    .mp-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+    .mp-head-right { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .mp-body {
+      padding: 16px;
+      overflow-y: auto;
+      background: #F8FAFC;
+      flex: 1;
+    }
+    .mp-note {
+      background: #fff;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text);
+      white-space: pre-wrap;
+      margin-bottom: 12px;
+    }
+    .mp-frame-wrap {
+      width: 100%;
+      background: #0F172A;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #CBD5E1;
+    }
+    .mp-frame-wrap.is-video {
+      aspect-ratio: 16 / 9;
+    }
+    .mp-frame-wrap.is-doc {
+      height: min(68dvh, 580px);
+    }
+    .mp-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    .mp-fallback {
+      background: #fff;
+      border: 1px dashed #CBD5E1;
+      border-radius: 12px;
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .mp-foot {
+      background: #fff;
+      border-top: 1px solid #E2E8F0;
+      padding: 10px 16px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 720px) {
+      #materi-preview-overlay { padding: 8px; }
+      .mp-box { max-height: 95dvh; border-radius: 12px; }
+      .mp-body { padding: 10px; }
+      .mp-frame-wrap.is-doc { height: 60dvh; }
+      .materi-actions .btn { flex: 1; text-align: center; justify-content: center; }
+    }
   </style>
 </head>
 <body>
@@ -858,6 +1074,7 @@
     <button class="btn btn-white" onclick="loadDashboard()">Muat Ulang</button>
   </div>
   <h3 style="margin:0 0 12px; color:var(--primary-dark); font-size:17px;">Daftar Tugas & Ujian</h3>
+  <div id="student-filter-bar" class="post-filter-bar"></div>
   <div id="siswa-posts"></div>
 </div>
 
@@ -923,9 +1140,9 @@
     <button class="tab-btn" data-tab="tab-analisis" onclick="showAdminTab('tab-analisis', this); renderAdminAnalisis();">Analisis & Bahas</button>  
   </div>
 
-  <!-- TAB POSTS -->
+<!-- TAB POSTS -->
   <div id="tab-posts" class="card admin-tab">
-    <h3 id="p-form-title" style="margin-top:0;">Buat Postingan Tugas / Ujian</h3>
+    <h3 id="p-form-title" style="margin-top:0;">Buat Postingan Materi / Tugas / Ujian</h3>
     <input type="hidden" id="p-id">
     <div class="grid-2">
       <div>
@@ -934,38 +1151,83 @@
       </div>
       <div>
         <label>Jenis</label>
-        <select id="p-tipe">
-          <option value="tugas">Tugas (Denda telat: H1 -2, H2+ -1/hari, Jeda 1 menit)</option>
-          <option value="ujian">Ujian (Dibuka manual, anti copy-paste, jeda 10 menit + bunyi tet)</option>
+        <select id="p-tipe" onchange="togglePostMateriFields()">
+          <option value="tugas">Tugas</option>
+          <option value="ujian">Ujian</option>
+          <option value="materi">Materi</option>
         </select>
       </div>
     </div>
-    <label>Petunjuk Singkat (opsional)</label>
-    <input id="p-desc" placeholder="Contoh: Kerjakan secara mandiri sebelum batas waktu.">
-    <div class="grid-4">
+
+    <!-- Selalu tampil untuk Materi, Tugas, maupun Ujian -->
+    <div class="grid-2">
       <div>
-        <label>Kode Soal (tersembunyi dari siswa)</label>
-        <input id="p-kode" placeholder="Mis: A atau PKT-A (kosong = semua)">
+        <label>Petunjuk Singkat (opsional)</label>
+        <input id="p-desc" placeholder="Contoh: Kerjakan secara mandiri sebelum batas waktu.">
       </div>
       <div>
         <label>Kelas Target</label>
         <input id="p-kelas" placeholder="SEMUA atau X-1,X-2">
       </div>
-      <div>
-        <label>Durasi (menit)</label>
-        <input id="p-durasi" type="number" min="1" value="30">
+    </div>
+
+    <!-- Khusus Tugas / Ujian (otomatis sembunyi saat pilih Materi) -->
+    <div id="post-quiz-fields">
+      <div class="grid-3">
+        <div>
+          <label>Kode Soal (tersembunyi dari siswa)</label>
+          <input id="p-kode" placeholder="Mis: A atau PKT-A (kosong = semua)">
+        </div>
+        <div>
+          <label>Durasi (menit)</label>
+          <input id="p-durasi" type="number" min="1" value="30">
+        </div>
+        <div>
+          <label>Jumlah Soal (0 = semua cocok)</label>
+          <input id="p-jumlah" type="number" min="0" value="0">
+        </div>
       </div>
-      <div>
-        <label>Jumlah Soal (0 = semua cocok)</label>
-        <input id="p-jumlah" type="number" min="0" value="0">
+      <label>Deadline (khusus untuk potongan terlambat Tugas)</label>
+      <input id="p-deadline" type="datetime-local">
+    </div>
+
+    <!-- Khusus Materi (otomatis muncul saat pilih Materi) -->
+    <div id="post-materi-fields" class="hidden">
+      <div class="grid-2">
+        <div>
+          <label>Sub-Topik / Bab (opsional)</label>
+          <input id="p-subtopik" list="topik-suggestions" placeholder="Mis: IP, Topologi, Hardware">
+        </div>
+        <div>
+          <label>Jenis Materi</label>
+          <select id="p-materi-jenis">
+            <option value="ppt">PPT / Google Slides</option>
+            <option value="ukbm">UKBM</option>
+            <option value="pdf">PDF / Modul</option>
+            <option value="video">Video YouTube</option>
+            <option value="link">Link Web / Lainnya</option>
+            <option value="teks">Catatan Teks Saja</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:8px;">
+        <label>Link Materi (Google Drive / YouTube / Web)</label>
+        <input id="p-materi-url" type="url" placeholder="https://drive.google.com/file/d/... atau https://youtu.be/...">
+        <small class="materi-help">Untuk file Drive (PPT/PDF/UKBM), pastikan setelan berbagi: <strong>Siapa saja yang memiliki link → Pelihat</strong> agar siswa bisa langsung preview.</small>
+      </div>
+      <div style="margin-top:8px;">
+        <label>Catatan / Ringkasan Materi (opsional)</label>
+        <textarea id="p-materi-catatan" rows="3" placeholder="Mis: Pelajari slide 1–12 sebelum Ulangan Bab 2."></textarea>
       </div>
     </div>
-    <label>Deadline (khusus untuk potongan terlambat Tugas)</label>
-    <input id="p-deadline" type="datetime-local">
+
     <div class="btn-row" style="margin-top:10px;">
       <button class="btn" onclick="adminSavePost()">Simpan Postingan</button>
       <button class="btn btn-outline" onclick="clearPostForm()">Bersihkan</button>
     </div>
+
+    <!-- Filter bar guru -->
+    <div id="admin-post-filter-bar" class="post-filter-bar"></div>
     <div class="scroll-hint">Geser tabel ke samping untuk melihat semua kolom →</div>
     <div class="table-wrap" id="admin-posts-table"></div>
   </div>
@@ -1687,12 +1949,40 @@
 
   function renderSiswa(posts) {
     const el = document.getElementById('siswa-posts');
-    if (!posts || posts.length === 0) {
-      el.innerHTML = '<div class="card"><p style="margin:0; color:var(--muted);">Belum ada tugas atau ujian untuk kelasmu.</p></div>';
+    const allPosts = Array.isArray(posts) ? posts : [];
+    const visiblePosts = renderStudentFilterBar_(allPosts, () => renderSiswa(allPosts));
+
+    if (allPosts.length === 0) {
+      el.innerHTML = '<div class="card"><p style="margin:0; color:var(--muted);">Belum ada materi, tugas, atau ujian untuk kelasmu.</p></div>';
       return;
     }
-    el.innerHTML = posts.map(p => {
-      const isUjian = p.tipe === 'ujian';
+    if (visiblePosts.length === 0) {
+      el.innerHTML = '<div class="card"><p style="margin:0; color:var(--muted);">Belum ada postingan di kategori ini.</p></div>';
+      return;
+    }
+
+    el.innerHTML = visiblePosts.map(p => {
+      const tipe = String(p.tipe || '').toLowerCase();
+      if (tipe === 'materi') {
+        return typeof renderMateriCard_ === 'function'
+          ? renderMateriCard_(p)
+          : (
+              '<div class="card post-card">' +
+                '<div class="post-body">' +
+                  '<span class="badge badge-tugas">materi</span> ' +
+                  (p.subtopik ? '<span class="badge badge-gray">' + esc(p.subtopik) + '</span>' : '') +
+                  '<h3>' + esc(p.judul) + '</h3>' +
+                  (p.deskripsi ? '<div style="font-size:13.5px; color:var(--text); line-height:1.45;">' + esc(p.deskripsi) + '</div>' : '') +
+                  (p.materi_catatan ? '<div style="font-size:13px; color:var(--muted); margin-top:6px;">' + esc(p.materi_catatan) + '</div>' : '') +
+                '</div>' +
+                '<div class="post-action">' +
+                  '<button class="btn btn-outline" data-id="' + esc(p.id_post) + '" onclick="openMateriPreviewById(this.dataset.id)">Buka Materi</button>' +
+                '</div>' +
+              '</div>'
+            );
+      }
+
+      const isUjian = tipe === 'ujian';
       let actionHtml = '';
       if (p.done) {
         actionHtml =
@@ -2210,14 +2500,54 @@
   // --- Admin Posts ---
   function renderAdminPosts() {
     const el = document.getElementById('admin-posts-table');
-    if (adminData.posts.length === 0) {
-      el.innerHTML = '<p style="color:var(--muted);">Belum ada postingan.</p>';
+    const allPosts = Array.isArray(adminData.posts) ? adminData.posts : [];
+    const listPost = typeof renderAdminFilterBar_ === 'function'
+      ? renderAdminFilterBar_(allPosts, () => renderAdminPosts())
+      : allPosts;
+
+    if (listPost.length === 0) {
+      el.innerHTML = '<p style="color:var(--muted);">' +
+        (allPosts.length === 0 ? 'Belum ada postingan.' : 'Belum ada postingan pada filter ini.') +
+        '</p>';
       return;
     }
+
     el.innerHTML =
-      '<table><tr><th>Judul</th><th>Tipe</th><th>Kode Soal (Admin)</th><th>Kelas</th><th>Durasi / Soal Cocok</th><th>Status</th><th>Aksi</th></tr>' +
-      adminData.posts.map(p => {
-        const tipePost = String(p.tipe).toLowerCase();
+      '<table><tr><th>Judul</th><th>Tipe</th><th>Kode Soal / Materi</th><th>Kelas</th><th>Durasi / Soal Cocok</th><th>Status</th><th>Aksi</th></tr>' +
+      listPost.map(p => {
+        const tipePost = String(p.tipe || '').toLowerCase();
+        const isMateri = tipePost === 'materi';
+        const statusStr = String(p.status || 'buka').toLowerCase();
+        const statusBtn =
+          '<button class="btn btn-sm ' + (statusStr === 'buka' ? 'btn-warn' : 'btn-ok') + ' act-toggle-post" data-id="' + esc(p.id_post) + '" data-next="' + (statusStr === 'buka' ? 'tutup' : 'buka') + '">' + (statusStr === 'buka' ? 'Tutup' : 'Buka') + '</button> ';
+        const editBtn = '<button class="btn btn-sm btn-outline act-edit-post" data-id="' + esc(p.id_post) + '">Edit</button> ';
+        const delBtn = '<button class="btn btn-sm btn-danger act-del-post" data-id="' + esc(p.id_post) + '">Hapus</button>';
+
+        if (isMateri) {
+          const hasUrl = String(p.materi_url || '').trim() !== '';
+          const jenisLabel = String(p.materi_jenis || (hasUrl ? 'link' : 'teks')).toUpperCase();
+          const tipeBadge = typeof renderAdminMateriBadges_ === 'function'
+            ? renderAdminMateriBadges_(p)
+            : '<span class="badge badge-gray">materi</span>';
+          const previewBtn = '<button class="btn btn-sm btn-outline act-preview-post" data-id="' + esc(p.id_post) + '">Preview</button> ';
+
+          return '<tr>' +
+            '<td><strong>' + esc(p.judul) + '</strong>' +
+              (p.subtopik ? '<br><small style="color:var(--muted);">Sub-topik: ' + esc(p.subtopik) + '</small>' : '') +
+            '</td>' +
+            '<td>' + tipeBadge + '</td>' +
+            '<td>' + esc(jenisLabel) +
+              '<br><small style="color:var(--muted);">' + (hasUrl ? 'Link terlampir' : 'Catatan teks') + '</small>' +
+            '</td>' +
+            '<td>' + esc(p.kelas_target || 'SEMUA') + '</td>' +
+            '<td><small style="color:var(--muted);">Tanpa batas waktu</small></td>' +
+            '<td><span class="badge ' + (statusStr === 'buka' ? 'badge-ok' : 'badge-gray') + '">' + esc(statusStr) + '</span></td>' +
+            '<td style="white-space:nowrap;">' +
+              previewBtn + statusBtn + editBtn + delBtn +
+            '</td>' +
+          '</tr>';
+        }
+
         const cocokCount = adminData.soal.filter(s =>
           String(s.tipe).toLowerCase() === tipePost && matchKodeClient(p.kode_paket, s.kode_paket)
         ).length;
@@ -2239,21 +2569,25 @@
 
         return '<tr>' +
           '<td><strong>' + esc(p.judul) + '</strong>' +
+            (p.subtopik ? '<br><small style="color:var(--muted);">Sub-topik: ' + esc(p.subtopik) + '</small>' : '') +
             (p.deadline ? '<br><small style="color:var(--muted);">DL: ' + esc(fmtDate(p.deadline)) + '</small>' : '') +
           '</td>' +
           '<td><span class="badge ' + (tipePost === 'ujian' ? 'badge-ujian' : 'badge-tugas') + '">' + esc(p.tipe) + '</span></td>' +
           '<td>' + esc(p.kode_paket || 'Semua') + warnHtml + '</td>' +
           '<td>' + esc(p.kelas_target) + '</td>' +
           '<td>' + esc(p.durasi_menit) + ' mnt<br><small style="color:var(--muted);">' + esc(jmlInfo) + '</small></td>' +
-          '<td><span class="badge ' + (p.status === 'buka' ? 'badge-ok' : 'badge-gray') + '">' + esc(p.status) + '</span></td>' +
+          '<td><span class="badge ' + (statusStr === 'buka' ? 'badge-ok' : 'badge-gray') + '">' + esc(statusStr) + '</span></td>' +
           '<td style="white-space:nowrap;">' +
-            '<button class="btn btn-sm ' + (p.status === 'buka' ? 'btn-warn' : 'btn-ok') + ' act-toggle-post" data-id="' + esc(p.id_post) + '" data-next="' + (p.status === 'buka' ? 'tutup' : 'buka') + '">' + (p.status === 'buka' ? 'Tutup' : 'Buka') + '</button> ' +
-            '<button class="btn btn-sm btn-outline act-edit-post" data-id="' + esc(p.id_post) + '">Edit</button> ' +
-            '<button class="btn btn-sm btn-danger act-del-post" data-id="' + esc(p.id_post) + '">Hapus</button>' +
+            statusBtn + editBtn + delBtn +
           '</td>' +
         '</tr>';
       }).join('') + '</table>';
 
+    el.querySelectorAll('.act-preview-post').forEach(b => {
+      b.onclick = () => {
+        if (typeof openMateriPreviewById === 'function') openMateriPreviewById(b.dataset.id);
+      };
+    });
     el.querySelectorAll('.act-toggle-post').forEach(b => {
       b.onclick = async () => {
         try {
@@ -2274,12 +2608,14 @@
       }, 'Hapus', 'btn-danger');
     });
   }
+  
   function clearPostForm() {
     ['p-id', 'p-judul', 'p-desc', 'p-kode', 'p-kelas', 'p-deadline'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('p-tipe').value = 'tugas';
     document.getElementById('p-durasi').value = 30;
     document.getElementById('p-jumlah').value = 0;
     document.getElementById('p-form-title').innerText = 'Buat Postingan Tugas / Ujian';
+    clearMateriForm_();
   }
   function editPost(id) {
     const p = adminData.posts.find(x => String(x.id_post) === String(id));
@@ -2292,6 +2628,7 @@
     document.getElementById('p-kelas').value = p.kelas_target || 'SEMUA';
     document.getElementById('p-durasi').value = p.durasi_menit || 30;
     document.getElementById('p-jumlah').value = p.jumlah_soal !== '' && p.jumlah_soal !== undefined ? p.jumlah_soal : 0;
+    fillMateriForm_(p);
     if (p.deadline) {
       const d = new Date(p.deadline);
       if (!isNaN(d.getTime())) {
@@ -2302,18 +2639,24 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   async function adminSavePost() {
+    const tipe = document.getElementById('p-tipe').value;
+    const isMateri = tipe === 'materi';
     const dlRaw = document.getElementById('p-deadline').value;
     try {
       const res = await callServer('apiSavePost', [{
         id_post: document.getElementById('p-id').value,
         judul: document.getElementById('p-judul').value,
         deskripsi: document.getElementById('p-desc').value,
-        tipe: document.getElementById('p-tipe').value,
-        kode_paket: document.getElementById('p-kode').value,
+        tipe: tipe,
+        kode_paket: isMateri ? '' : document.getElementById('p-kode').value,
         kelas_target: document.getElementById('p-kelas').value,
-        durasi_menit: document.getElementById('p-durasi').value,
-        jumlah_soal: document.getElementById('p-jumlah').value,
-        deadline: dlRaw ? new Date(dlRaw).toISOString() : ''
+        durasi_menit: isMateri ? 0 : document.getElementById('p-durasi').value,
+        jumlah_soal: isMateri ? 0 : document.getElementById('p-jumlah').value,
+        deadline: isMateri ? '' : (dlRaw ? new Date(dlRaw).toISOString() : ''),
+        subtopik: document.getElementById('p-subtopik').value,
+        materi_jenis: isMateri ? document.getElementById('p-materi-jenis').value : '',
+        materi_url: isMateri ? document.getElementById('p-materi-url').value : '',
+        materi_catatan: isMateri ? document.getElementById('p-materi-catatan').value : ''
       }]);
       showToast(res.msg, res.ok ? 'ok' : 'err');
       if (res.ok) { clearPostForm(); loadDashboard(); }
@@ -2862,7 +3205,9 @@
     const aPSel = document.getElementById('a-filter-post');
     if (aPSel) {
       const curP = aPSel.value;
-      const posts = Array.isArray(adminData.posts) ? adminData.posts : [];
+      const posts = Array.isArray(adminData.posts)
+        ? adminData.posts.filter(p => String(p.tipe || '').toLowerCase() !== 'materi')
+        : [];
       const pSig = JSON.stringify(posts.map(p => [String(p.id_post), String(p.tipe || ''), String(p.judul || '')]));
       if (aPSel.dataset.sig !== pSig) {
         aPSel.innerHTML = '<option value="">-- Pilih Postingan --</option>' +
@@ -3236,6 +3581,7 @@
     if (e.key === 'Escape') {
       if (zoomOpen) closeImgZoom();
       else closePresentation();
+      closeMateriPreview();
       return;
     }
     if (zoomOpen || presState.mode !== 'slide') return;
@@ -3254,6 +3600,334 @@
     if (!presState.bound) return;
     presState.bound = false;
     document.removeEventListener('keydown', onPresKeyDown_);
+  }
+    // ================== MATERI BELAJAR, FILTER & PREVIEW ==================
+  let studentPostFilter = 'semua';
+  let adminPostFilter = 'semua';
+  let studentFilterCallback_ = null;
+  let adminFilterCallback_ = null;
+  let materiPostLookup_ = {};
+  let materiKeyBound_ = false;
+
+  const MATERI_JENIS_META = {
+    ppt:   { label: 'PPT',   cls: 'ppt' },
+    ukbm:  { label: 'UKBM',  cls: 'ukbm' },
+    pdf:   { label: 'PDF',   cls: 'pdf' },
+    video: { label: 'VIDEO', cls: 'video' },
+    link:  { label: 'LINK',  cls: 'link' },
+    teks:  { label: 'TEKS',  cls: 'teks' }
+  };
+
+  function isSafeHttpUrlClient_(url) {
+    const s = String(url || '').trim();
+    return /^https?:\/\/[^\s<>'"]+$/i.test(s);
+  }
+
+  function parseMateriPreview_(rawUrl) {
+    const url = String(rawUrl || '').trim();
+    if (!url || !isSafeHttpUrlClient_(url)) {
+      return { mode: 'text', embedUrl: '', openUrl: '' };
+    }
+
+    let parsed = null;
+    try {
+      parsed = new URL(url);
+    } catch (e) {
+      return { mode: 'external', embedUrl: '', openUrl: url };
+    }
+
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
+
+    // 1. YouTube (watch, youtu.be, shorts, live, embed)
+    let ytId = '';
+    if (host === 'youtu.be') {
+      ytId = parsed.pathname.slice(1).split('/')[0];
+    } else if (host === 'youtube.com' || host === 'm.youtube.com') {
+      if (parsed.pathname === '/watch') {
+        ytId = parsed.searchParams.get('v') || '';
+      } else {
+        const mYt = parsed.pathname.match(/^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{6,15})/);
+        if (mYt) ytId = mYt[1];
+      }
+    }
+    if (/^[A-Za-z0-9_-]{6,15}$/.test(ytId)) {
+      return {
+        mode: 'video',
+        embedUrl: 'https://www.youtube.com/embed/' + ytId + '?rel=0',
+        openUrl: url
+      };
+    }
+
+    // 2. Google Slides / Docs / Sheets
+    if (host === 'docs.google.com') {
+      const mDocs = parsed.pathname.match(/^\/(presentation|document|spreadsheets)\/d\/([A-Za-z0-9_-]+)/);
+      if (mDocs) {
+        return {
+          mode: 'doc',
+          embedUrl: 'https://docs.google.com/' + mDocs[1] + '/d/' + mDocs[2] + '/preview',
+          openUrl: url
+        };
+      }
+    }
+
+    // 3. Google Drive file (PPT, PDF, UKBM, dll.)
+    if (host === 'drive.google.com') {
+      const mDrive = parsed.pathname.match(/^\/file\/d\/([A-Za-z0-9_-]+)/);
+      const driveId = mDrive ? mDrive[1] : (parsed.searchParams.get('id') || '');
+      if (/^[A-Za-z0-9_-]{10,}$/.test(driveId)) {
+        return {
+          mode: 'doc',
+          embedUrl: 'https://drive.google.com/file/d/' + driveId + '/preview',
+          openUrl: url
+        };
+      }
+    }
+
+    // 4. Link web eksternal lainnya
+    return { mode: 'external', embedUrl: '', openUrl: url };
+  }
+
+  function registerMateriPost_(p) {
+    if (!p || p.id_post === undefined) return;
+    materiPostLookup_[String(p.id_post)] = p;
+  }
+
+  function getMateriJenisMeta_(jenis) {
+    const k = String(jenis || '').toLowerCase().trim();
+    return MATERI_JENIS_META[k] || { label: 'MATERI', cls: 'link' };
+  }
+
+  function filterPostsByTipe_(posts, activeFilter) {
+    const list = Array.isArray(posts) ? posts : [];
+    if (!activeFilter || activeFilter === 'semua') return list;
+    return list.filter(p => String(p.tipe || '').toLowerCase().trim() === activeFilter);
+  }
+
+  function buildFilterBarHtml_(posts, activeFilter, clickFnName) {
+    const list = Array.isArray(posts) ? posts : [];
+    const counts = { semua: list.length, materi: 0, tugas: 0, ujian: 0 };
+    list.forEach(p => {
+      const t = String(p.tipe || '').toLowerCase().trim();
+      if (t === 'materi') counts.materi++;
+      else if (t === 'ujian') counts.ujian++;
+      else counts.tugas++;
+    });
+
+    const items = [
+      { key: 'semua',  label: 'Semua' },
+      { key: 'materi', label: 'Materi' },
+      { key: 'tugas',  label: 'Tugas' },
+      { key: 'ujian',  label: 'Ujian' }
+    ];
+
+    return items.map(it =>
+      '<button type="button" class="filter-pill' + (activeFilter === it.key ? ' active' : '') + '" ' +
+      'onclick="' + clickFnName + '(\'' + it.key + '\')">' +
+        it.label + ' <span class="filter-count">' + counts[it.key] + '</span>' +
+      '</button>'
+    ).join('');
+  }
+
+  function renderStudentFilterBar_(posts, onChange) {
+    studentFilterCallback_ = typeof onChange === 'function' ? onChange : null;
+    const bar = document.getElementById('student-filter-bar');
+    if (bar) bar.innerHTML = buildFilterBarHtml_(posts, studentPostFilter, 'setStudentPostFilter');
+    return filterPostsByTipe_(posts, studentPostFilter);
+  }
+  function setStudentPostFilter(tipe) {
+    studentPostFilter = tipe || 'semua';
+    if (studentFilterCallback_) studentFilterCallback_();
+  }
+
+  function renderAdminFilterBar_(posts, onChange) {
+    adminFilterCallback_ = typeof onChange === 'function' ? onChange : null;
+    const bar = document.getElementById('admin-post-filter-bar');
+    if (bar) bar.innerHTML = buildFilterBarHtml_(posts, adminPostFilter, 'setAdminPostFilter');
+    return filterPostsByTipe_(posts, adminPostFilter);
+  }
+  function setAdminPostFilter(tipe) {
+    adminPostFilter = tipe || 'semua';
+    if (adminFilterCallback_) adminFilterCallback_();
+  }
+
+  function renderMateriCard_(p) {
+    registerMateriPost_(p);
+    const meta = getMateriJenisMeta_(p.materi_jenis);
+    const info = parseMateriPreview_(p.materi_url);
+    const subtopik = String(p.subtopik || '').trim();
+    const note = String(p.materi_catatan || p.deskripsi || '').trim();
+    const idAttr = esc(String(p.id_post || ''));
+
+    let btns = '';
+    if (info.mode === 'video' || info.mode === 'doc') {
+      btns += '<button type="button" class="btn btn-sm" data-id="' + idAttr + '" onclick="openMateriPreviewById(this.dataset.id)">Lihat Materi</button>';
+      btns += '<a class="btn btn-sm btn-outline" href="' + esc(info.openUrl) + '" target="_blank" rel="noopener noreferrer">Buka Tab Baru</a>';
+    } else if (info.mode === 'external') {
+      btns += '<a class="btn btn-sm" href="' + esc(info.openUrl) + '" target="_blank" rel="noopener noreferrer">Buka Link Materi</a>';
+      if (note) {
+        btns += '<button type="button" class="btn btn-sm btn-outline" data-id="' + idAttr + '" onclick="openMateriPreviewById(this.dataset.id)">Baca Catatan</button>';
+      }
+    } else {
+      btns += '<button type="button" class="btn btn-sm" data-id="' + idAttr + '" onclick="openMateriPreviewById(this.dataset.id)">Baca Materi</button>';
+    }
+
+    return '<div class="materi-card">' +
+      '<div class="materi-head">' +
+        '<span class="badge badge-materi">MATERI</span>' +
+        '<span class="badge-jenis ' + meta.cls + '">' + esc(meta.label) + '</span>' +
+        (subtopik ? '<span class="badge-topik">' + esc(subtopik) + '</span>' : '') +
+      '</div>' +
+      '<div class="materi-title">' + esc(p.judul || 'Materi Belajar') + '</div>' +
+      (note ? '<p class="materi-note">' + esc(note) + '</p>' : '') +
+      '<div class="materi-actions">' + btns + '</div>' +
+    '</div>';
+  }
+
+  function renderAdminMateriBadges_(p) {
+    registerMateriPost_(p);
+    const meta = getMateriJenisMeta_(p.materi_jenis);
+    const subtopik = String(p.subtopik || '').trim();
+    return '<span class="badge badge-materi">MATERI</span> ' +
+      '<span class="badge-jenis ' + meta.cls + '">' + esc(meta.label) + '</span>' +
+      (subtopik ? ' <span class="badge-topik">' + esc(subtopik) + '</span>' : '');
+  }
+
+  function openMateriPreviewById(idPost) {
+    const key = String(idPost || '');
+    let p = materiPostLookup_[key];
+    if (!p && typeof adminData !== 'undefined' && adminData && Array.isArray(adminData.posts)) {
+      p = adminData.posts.find(x => String(x.id_post) === key);
+    }
+    if (!p) {
+      if (typeof showToast === 'function') showToast('Data materi tidak ditemukan.', 'err');
+      return;
+    }
+    openMateriPreview(p);
+  }
+
+  function openMateriPreview(p) {
+    const overlay = document.getElementById('materi-preview-overlay');
+    const titleEl = document.getElementById('mp-title');
+    const badgesEl = document.getElementById('mp-badges');
+    const openTabEl = document.getElementById('mp-open-tab');
+    const bodyEl = document.getElementById('mp-body');
+    const footEl = document.getElementById('mp-foot');
+    if (!overlay || !bodyEl) return;
+
+    const meta = getMateriJenisMeta_(p.materi_jenis);
+    const info = parseMateriPreview_(p.materi_url);
+    const subtopik = String(p.subtopik || '').trim();
+    const note = String(p.materi_catatan || p.deskripsi || '').trim();
+
+    if (titleEl) titleEl.innerText = p.judul || 'Materi Belajar';
+    if (badgesEl) {
+      badgesEl.innerHTML =
+        '<span class="badge-jenis ' + meta.cls + '">' + esc(meta.label) + '</span>' +
+        (subtopik ? '<span class="badge-topik">' + esc(subtopik) + '</span>' : '');
+    }
+
+    if (openTabEl) {
+      if (info.openUrl) {
+        openTabEl.href = info.openUrl;
+        openTabEl.classList.remove('hidden');
+      } else {
+        openTabEl.href = '#';
+        openTabEl.classList.add('hidden');
+      }
+    }
+
+    let html = '';
+    if (note) {
+      html += '<div class="mp-note">' + esc(note) + '</div>';
+    }
+
+    if (info.mode === 'video' || info.mode === 'doc') {
+      const wrapCls = info.mode === 'video' ? 'is-video' : 'is-doc';
+      html += '<div class="mp-frame-wrap ' + wrapCls + '">' +
+        '<iframe src="' + esc(info.embedUrl) + '" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>' +
+      '</div>';
+      if (footEl) footEl.classList.remove('hidden');
+    } else if (info.mode === 'external') {
+      html += '<div class="mp-fallback">' +
+        '<p style="margin:0 0 12px;">Link eksternal ini tidak dapat ditampilkan langsung di dalam kotak preview.</p>' +
+        '<a class="btn" href="' + esc(info.openUrl) + '" target="_blank" rel="noopener noreferrer">Buka Materi di Tab Baru</a>' +
+      '</div>';
+      if (footEl) footEl.classList.add('hidden');
+    } else {
+      if (!note) {
+        html += '<div class="mp-fallback">Belum ada link atau catatan pada materi ini.</div>';
+      }
+      if (footEl) footEl.classList.add('hidden');
+    }
+
+    bodyEl.innerHTML = html;
+    overlay.classList.remove('hidden');
+    bindMateriKey_();
+  }
+
+  function closeMateriPreview() {
+    unbindMateriKey_();
+    const overlay = document.getElementById('materi-preview-overlay');
+    const bodyEl = document.getElementById('mp-body');
+    if (bodyEl) bodyEl.innerHTML = ''; // langsung hentikan audio/video YouTube
+    if (overlay) overlay.classList.add('hidden');
+  }
+
+  function onMateriKeyDown_(e) {
+    if (e.key !== 'Escape') return;
+    const overlay = document.getElementById('materi-preview-overlay');
+    if (!overlay || overlay.classList.contains('hidden')) return;
+    closeMateriPreview();
+  }
+  function bindMateriKey_() {
+    if (materiKeyBound_) return;
+    materiKeyBound_ = true;
+    document.addEventListener('keydown', onMateriKeyDown_);
+  }
+  function unbindMateriKey_() {
+    if (!materiKeyBound_) return;
+    materiKeyBound_ = false;
+    document.removeEventListener('keydown', onMateriKeyDown_);
+  }
+
+  function togglePostMateriFields() {
+    const tipeEl = document.getElementById('p-tipe');
+    const materiBox = document.getElementById('post-materi-fields');
+    const quizBox = document.getElementById('post-quiz-fields');
+    if (!tipeEl || !materiBox) return;
+
+    const isMateri = String(tipeEl.value || '').toLowerCase() === 'materi';
+    materiBox.classList.toggle('hidden', !isMateri);
+    if (quizBox) quizBox.classList.toggle('hidden', isMateri);
+  }
+
+  function getMateriFormPayload_() {
+    const subEl = document.getElementById('p-subtopik');
+    const jenisEl = document.getElementById('p-materi-jenis');
+    const urlEl = document.getElementById('p-materi-url');
+    const catEl = document.getElementById('p-materi-catatan');
+    return {
+      subtopik: subEl ? subEl.value : '',
+      materi_jenis: jenisEl ? jenisEl.value : 'ppt',
+      materi_url: urlEl ? urlEl.value : '',
+      materi_catatan: catEl ? catEl.value : ''
+    };
+  }
+
+  function fillMateriForm_(p) {
+    const subEl = document.getElementById('p-subtopik');
+    const jenisEl = document.getElementById('p-materi-jenis');
+    const urlEl = document.getElementById('p-materi-url');
+    const catEl = document.getElementById('p-materi-catatan');
+    if (subEl) subEl.value = (p && p.subtopik) || '';
+    if (jenisEl) jenisEl.value = (p && p.materi_jenis) || 'ppt';
+    if (urlEl) urlEl.value = (p && p.materi_url) || '';
+    if (catEl) catEl.value = (p && p.materi_catatan) || '';
+    togglePostMateriFields();
+  }
+
+  function clearMateriForm_() {
+    fillMateriForm_(null);
   }
 </script>
 </body>
