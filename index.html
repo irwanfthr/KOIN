@@ -2716,7 +2716,7 @@
   }
 
   function clearSoalForm() {
-    ['s-id', 's-kode', 's-tanya', 's-a', 's-b', 's-c', 's-d'].forEach(id => document.getElementById(id).value = '');
+    ['s-id', 's-kode', 's-topik', 's-tanya', 's-a', 's-b', 's-c', 's-d'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('s-tipe').value = 'tugas';
     document.getElementById('s-kunci').value = 'A';
     clearSoalImage();
@@ -2730,6 +2730,7 @@
     if (!s) return;
     document.getElementById('s-id').value = s.id_soal;
     document.getElementById('s-kode').value = s.kode_paket || '';
+    document.getElementById('s-topik').value = s.topik || '';
     document.getElementById('s-tipe').value = s.tipe;
     document.getElementById('s-tanya').value = s.pertanyaan || '';
     document.getElementById('s-img-url').value = s.gambar_url || '';
@@ -2765,6 +2766,7 @@
       const res = await callServer('apiSaveSoal', [{
         id_soal: document.getElementById('s-id').value,
         kode_paket: document.getElementById('s-kode').value,
+        topik: document.getElementById('s-topik').value,
         tipe: document.getElementById('s-tipe').value,
         pertanyaan: document.getElementById('s-tanya').value,
         gambar_url: document.getElementById('s-img-url').value.trim(),
