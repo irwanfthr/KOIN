@@ -1025,6 +1025,166 @@
       .mp-frame-wrap.is-doc { height: 60dvh; }
       .materi-actions .btn { flex: 1; text-align: center; justify-content: center; }
     }
+        /* ==================== SUBMISSION / KELOMPOK / REVISI ==================== */
+    .badge-submission { background: #7C3AED; color: #fff; }
+    .badge-kelompok { background: #0284C7; color: #fff; }
+    .badge-revisi { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+
+    #post-submission-fields {
+      margin-top: 10px;
+      padding: 14px;
+      background: #F5F3FF;
+      border: 1px solid #DDD6FE;
+      border-radius: 12px;
+    }
+    .sub-card {
+      background: #fff;
+      border: 1px solid #CBD5E1;
+      border-left: 5px solid #7C3AED;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .sub-status-box {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 10px 0 12px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .sub-status-box.done { background: #F0FDF4; border-color: #BBF7D0; }
+    .sub-status-box.late { background: #FEF3C7; border-color: #FDE68A; }
+    .sub-feedback-callout {
+      margin: 8px 0 10px;
+      padding: 10px 12px;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-left: 4px solid #2563EB;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #1E3A8A;
+    }
+    .sub-current-file {
+      padding: 10px 12px;
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .sub-locked-note {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #B91C1C;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      padding: 6px 10px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+
+    #sub-upload-overlay, #sub-admin-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 1090;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .sub-modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 620px;
+      max-height: 92dvh;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .sub-modal-box.wide { max-width: 1020px; }
+    .sub-modal-head {
+      background: #5B21B6;
+      color: #fff;
+      padding: 13px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .sub-modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .sub-kelompok-box {
+      background: #F0F9FF;
+      border: 1px solid #BAE6FD;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .sub-member-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 10px 0 6px;
+      font-size: 13px;
+    }
+    .sub-member-list {
+      max-height: 185px;
+      overflow-y: auto;
+      background: #fff;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 6px;
+    }
+    .sub-member-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .sub-member-item:hover { background: #F1F5F9; }
+    .sub-member-item.is-disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .sub-member-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      flex-shrink: 0;
+    }
+    .sub-file-drop {
+      border: 2px dashed #A78BFA;
+      background: #F5F3FF;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      margin: 8px 0 12px;
+    }
+    .sub-file-drop input[type="file"] {
+      width: 100%;
+      margin-top: 8px;
+    }
+    @media (max-width: 720px) {
+      #sub-upload-overlay, #sub-admin-overlay { padding: 8px; }
+      .sub-modal-box { max-height: 95dvh; border-radius: 12px; }
+      .sub-member-list { max-height: 160px; }
+    }
   </style>
 </head>
 <body>
@@ -1153,6 +1313,7 @@
         <label>Jenis</label>
         <select id="p-tipe" onchange="togglePostMateriFields()">
           <option value="tugas">Tugas</option>
+          <option value="submission">Kumpul Tugas (File)</option>
           <option value="ujian">Ujian</option>
           <option value="materi">Materi</option>
         </select>
@@ -1498,6 +1659,78 @@
     </div>
     <span class="pres-shortcut-hint">← → geser • S sebaran • K kunci • Esc tutup</span>
     <button id="pres-btn-next" class="btn" onclick="presNext()">Berikutnya →</button>
+  </div>
+</div>
+
+  <!-- ==================== MODAL UPLOAD / EDIT SUBMISSION (SISWA) ==================== -->
+<div id="sub-upload-overlay" class="hidden" onclick="if (event.target === this) closeSubUploadModal();">
+  <div class="sub-modal-box">
+    <div class="sub-modal-head">
+      <div>
+        <div id="sub-modal-title" style="font-size:16px; font-weight:800;">Kumpul Tugas</div>
+        <div id="sub-modal-meta" style="font-size:12px; opacity:0.9;"></div>
+      </div>
+      <button type="button" class="btn btn-danger btn-sm" onclick="closeSubUploadModal()">Tutup</button>
+    </div>
+    <div class="sub-modal-body">
+      <input type="hidden" id="sub-post-id">
+
+      <!-- Muncul saat guru sudah memberi komentar/nilai -->
+      <div id="sub-modal-feedback" class="sub-feedback-callout hidden"></div>
+
+      <!-- Muncul saat mode edit (sudah pernah submit) -->
+      <div id="sub-current-file" class="sub-current-file hidden"></div>
+
+      <!-- Muncul khusus tugas kelompok -->
+      <div id="sub-kelompok-wrap" class="sub-kelompok-box hidden">
+        <div>
+          <label>Nama Kelompok <span style="color:var(--danger);">*</span></label>
+          <input id="sub-nama-kelompok" placeholder="Mis: Kelompok 2">
+        </div>
+        <div class="sub-member-header">
+          <span><strong>Pilih teman sekelompok</strong> (kamu otomatis masuk hitungan)</span>
+          <span id="sub-member-counter" class="badge badge-gray">1 / 4 anggota</span>
+        </div>
+        <input id="sub-member-search" placeholder="Cari nama teman..." oninput="filterSubClassmates()" style="margin-bottom:6px; padding:7px 10px; font-size:13px;">
+        <div id="sub-anggota-list" class="sub-member-list"></div>
+      </div>
+
+      <div class="sub-file-drop">
+        <strong id="sub-drop-label">Pilih file tugas dari perangkat</strong>
+        <input type="file" id="sub-file-input" onchange="onSubFilePicked()">
+        <div id="sub-file-info" style="font-size:12.5px; color:var(--muted); margin-top:8px;">Belum ada file dipilih.</div>
+      </div>
+
+      <div>
+        <label>Catatan untuk Guru (opsional)</label>
+        <textarea id="sub-catatan" rows="2" placeholder="Mis: Sudah diperbaiki bagian grafik sheet 2."></textarea>
+      </div>
+
+      <div style="margin-top:14px; display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline" onclick="closeSubUploadModal()">Batal</button>
+        <button type="button" id="sub-submit-btn" class="btn" style="background:#7C3AED;" onclick="submitStudentFile()">Unggah & Kumpulkan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL REKAP & NILAI SUBMISSION (GURU) ==================== -->
+<div id="sub-admin-overlay" class="hidden" onclick="if (event.target === this) closeSubAdminModal();">
+  <div class="sub-modal-box wide">
+    <div class="sub-modal-head">
+      <div>
+        <div id="sub-admin-title" style="font-size:16px; font-weight:800;">Rekap Kumpul Tugas</div>
+        <div id="sub-admin-meta" style="font-size:12px; opacity:0.9;"></div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a id="sub-admin-folder-btn" class="btn btn-white btn-sm hidden" href="#" target="_blank" rel="noopener noreferrer">Buka Folder Drive</a>
+        <button type="button" class="btn btn-danger btn-sm" onclick="closeSubAdminModal()">Tutup</button>
+      </div>
+    </div>
+    <div class="sub-modal-body">
+      <div id="sub-admin-stats" class="kpi-row"></div>
+      <div id="sub-admin-body" class="table-wrap"></div>
+    </div>
   </div>
 </div>
 
@@ -1874,6 +2107,8 @@
     closeConfirm();
     closePassModal();
     closeImgZoom();
+    closeSubUploadModal();
+    closeSubAdminModal();
     currentUser = null;
     activeQuiz = null;
     isQuizActive = false;
@@ -1940,6 +2175,9 @@
         renderAdminNilai();
         renderAdminLogs();
       } else {
+        studentSubmissions = Array.isArray(res.submissions) ? res.submissions : [];
+        studentClassmates = Array.isArray(res.classmates) ? res.classmates : [];
+        studentTakenMembers = (res.taken_members && typeof res.taken_members === 'object') ? res.taken_members : {};
         renderSiswa(res.posts);
       }
     } catch (err) {
@@ -1963,6 +2201,9 @@
 
     el.innerHTML = visiblePosts.map(p => {
       const tipe = String(p.tipe || '').toLowerCase();
+      if (tipe === 'submission') {
+        return renderSubmissionCard_(p, studentSubmissions);
+      }
       if (tipe === 'materi') {
         return typeof renderMateriCard_ === 'function'
           ? renderMateriCard_(p)
@@ -2490,17 +2731,19 @@
 
     const pSel = document.getElementById('n-filter-post');
     const curP = pSel.value;
+    const quizPosts = adminData.posts.filter(p => !['materi', 'submission'].includes(String(p.tipe || '').toLowerCase()));
     pSel.innerHTML = '<option value="">-- Pilih Postingan --</option>' +
-      adminData.posts.map(p =>
+      quizPosts.map(p =>
         '<option value="' + esc(p.id_post) + '">[' + esc(String(p.tipe).toUpperCase()) + '] ' + esc(p.judul) + '</option>'
       ).join('');
-    if (adminData.posts.some(p => String(p.id_post) === String(curP))) pSel.value = curP;
+    if (quizPosts.some(p => String(p.id_post) === String(curP))) pSel.value = curP;
   }
 
   // --- Admin Posts ---
-  function renderAdminPosts() {
+    function renderAdminPosts() {
     const el = document.getElementById('admin-posts-table');
     const allPosts = Array.isArray(adminData.posts) ? adminData.posts : [];
+    const allSubs = Array.isArray(adminData.submissions) ? adminData.submissions : [];
     const listPost = typeof renderAdminFilterBar_ === 'function'
       ? renderAdminFilterBar_(allPosts, () => renderAdminPosts())
       : allPosts;
@@ -2513,10 +2756,11 @@
     }
 
     el.innerHTML =
-      '<table><tr><th>Judul</th><th>Tipe</th><th>Kode Soal / Materi</th><th>Kelas</th><th>Durasi / Soal Cocok</th><th>Status</th><th>Aksi</th></tr>' +
+      '<table><tr><th>Judul</th><th>Tipe</th><th>Kode / Materi / Mode</th><th>Kelas</th><th>Durasi / Soal / Rekap</th><th>Status</th><th>Aksi</th></tr>' +
       listPost.map(p => {
         const tipePost = String(p.tipe || '').toLowerCase();
         const isMateri = tipePost === 'materi';
+        const isSub = tipePost === 'submission';
         const statusStr = String(p.status || 'buka').toLowerCase();
         const statusBtn =
           '<button class="btn btn-sm ' + (statusStr === 'buka' ? 'btn-warn' : 'btn-ok') + ' act-toggle-post" data-id="' + esc(p.id_post) + '" data-next="' + (statusStr === 'buka' ? 'tutup' : 'buka') + '">' + (statusStr === 'buka' ? 'Tutup' : 'Buka') + '</button> ';
@@ -2544,6 +2788,45 @@
             '<td><span class="badge ' + (statusStr === 'buka' ? 'badge-ok' : 'badge-gray') + '">' + esc(statusStr) + '</span></td>' +
             '<td style="white-space:nowrap;">' +
               previewBtn + statusBtn + editBtn + delBtn +
+            '</td>' +
+          '</tr>';
+        }
+
+        if (isSub) {
+          const isKelompok = String(p.mode_tugas || '').toLowerCase() === 'kelompok';
+          const maxAng = isKelompok ? Math.max(2, Number(p.max_anggota) || 4) : 1;
+          const maxMb = Number(p.max_file_mb) || 8;
+          const exts = String(p.allowed_ext || 'pdf,doc,docx,xls,xlsx,ppt,pptx,zip,jpg,png');
+          const subList = allSubs.filter(s =>
+            String(s.id_post) === String(p.id_post) && String(s.status || 'aktif') === 'aktif'
+          );
+          const totalSiswa = subList.reduce((acc, s) => {
+            const cnt = typeof parseAnggotaClient_ === 'function' ? parseAnggotaClient_(s.anggota_nisn).length : 1;
+            return acc + Math.max(1, cnt);
+          }, 0);
+          const tipeBadgeSub =
+            '<span class="badge badge-submission">KUMPUL TUGAS</span>' +
+            (isKelompok ? ' <span class="badge badge-kelompok">KELOMPOK</span>' : '');
+          const rekapBtn = '<button class="btn btn-sm btn-outline act-rekap-sub" data-id="' + esc(p.id_post) + '">Rekap File (' + subList.length + ')</button> ';
+
+          return '<tr>' +
+            '<td><strong>' + esc(p.judul) + '</strong>' +
+              (p.subtopik ? '<br><small style="color:var(--muted);">Sub-topik: ' + esc(p.subtopik) + '</small>' : '') +
+              (p.deadline ? '<br><small style="color:var(--muted);">DL: ' + esc(fmtDate(p.deadline)) + '</small>' : '') +
+            '</td>' +
+            '<td>' + tipeBadgeSub + '</td>' +
+            '<td>' + (isKelompok ? 'Kelompok (maks ' + maxAng + ')' : 'Individu') +
+              '<br><small style="color:var(--muted);">Maks ' + maxMb + ' MB • ' + esc(exts) + '</small>' +
+            '</td>' +
+            '<td>' + esc(p.kelas_target || 'SEMUA') + '</td>' +
+            '<td>' +
+              (isKelompok
+                ? subList.length + ' kelompok<br><small style="color:var(--muted);">' + totalSiswa + ' siswa tercakup</small>'
+                : subList.length + ' file terkumpul') +
+            '</td>' +
+            '<td><span class="badge ' + (statusStr === 'buka' ? 'badge-ok' : 'badge-gray') + '">' + esc(statusStr) + '</span></td>' +
+            '<td style="white-space:nowrap;">' +
+              rekapBtn + statusBtn + editBtn + delBtn +
             '</td>' +
           '</tr>';
         }
@@ -2588,6 +2871,11 @@
         if (typeof openMateriPreviewById === 'function') openMateriPreviewById(b.dataset.id);
       };
     });
+    el.querySelectorAll('.act-rekap-sub').forEach(b => {
+      b.onclick = () => {
+        if (typeof openSubAdminModal === 'function') openSubAdminModal(b.dataset.id);
+      };
+    });
     el.querySelectorAll('.act-toggle-post').forEach(b => {
       b.onclick = async () => {
         try {
@@ -2599,24 +2887,32 @@
     });
     el.querySelectorAll('.act-edit-post').forEach(b => { b.onclick = () => editPost(b.dataset.id); });
     el.querySelectorAll('.act-del-post').forEach(b => {
-      b.onclick = () => openConfirm('Hapus Postingan?', 'Postingan yang dihapus tidak lagi tampil di dashboard siswa.', async () => {
-        try {
-          const r = await callServer('apiDeletePost', [b.dataset.id]);
-          showToast(r.msg, 'ok');
-          loadDashboard();
-        } catch (err) { showErr(err); }
-      }, 'Hapus', 'btn-danger');
+      b.onclick = () => {
+        const target = allPosts.find(x => String(x.id_post) === String(b.dataset.id));
+        const confirmMsg = (target && String(target.tipe || '').toLowerCase() === 'submission')
+          ? 'Postingan dihapus dan subfolder tugas ini di Drive ikut dipindahkan ke Sampah Drive. Folder utama FOLDER SUBMISSION KOIN tetap aman.'
+          : 'Postingan yang dihapus tidak lagi tampil di dashboard siswa.';
+        openConfirm('Hapus Postingan?', confirmMsg, async () => {
+          try {
+            const r = await callServer('apiDeletePost', [b.dataset.id]);
+            showToast(r.msg, 'ok');
+            loadDashboard();
+          } catch (err) { showErr(err); }
+        }, 'Hapus', 'btn-danger');
+      };
     });
   }
   
-  function clearPostForm() {
+    function clearPostForm() {
     ['p-id', 'p-judul', 'p-desc', 'p-kode', 'p-kelas', 'p-deadline'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('p-tipe').value = 'tugas';
     document.getElementById('p-durasi').value = 30;
     document.getElementById('p-jumlah').value = 0;
     document.getElementById('p-form-title').innerText = 'Buat Postingan Tugas / Ujian';
-    clearMateriForm_();
+    if (typeof clearMateriForm_ === 'function') clearMateriForm_();
+    if (typeof fillSubmissionForm_ === 'function') fillSubmissionForm_(null);
   }
+
   function editPost(id) {
     const p = adminData.posts.find(x => String(x.id_post) === String(id));
     if (!p) return;
@@ -2628,7 +2924,8 @@
     document.getElementById('p-kelas').value = p.kelas_target || 'SEMUA';
     document.getElementById('p-durasi').value = p.durasi_menit || 30;
     document.getElementById('p-jumlah').value = p.jumlah_soal !== '' && p.jumlah_soal !== undefined ? p.jumlah_soal : 0;
-    fillMateriForm_(p);
+    if (typeof fillMateriForm_ === 'function') fillMateriForm_(p);
+    if (typeof fillSubmissionForm_ === 'function') fillSubmissionForm_(p);
     if (p.deadline) {
       const d = new Date(p.deadline);
       if (!isNaN(d.getTime())) {
@@ -2638,26 +2935,31 @@
     document.getElementById('p-form-title').innerText = 'Edit Postingan: ' + p.judul;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+
   async function adminSavePost() {
     const tipe = document.getElementById('p-tipe').value;
     const isMateri = tipe === 'materi';
+    const isSub = tipe === 'submission';
     const dlRaw = document.getElementById('p-deadline').value;
+    const subFields = isSub && typeof getSubmissionFormPayload_ === 'function'
+      ? getSubmissionFormPayload_()
+      : { mode_tugas: '', max_anggota: '', allowed_ext: '', max_file_mb: '' };
     try {
-      const res = await callServer('apiSavePost', [{
+      const res = await callServer('apiSavePost', [Object.assign({
         id_post: document.getElementById('p-id').value,
         judul: document.getElementById('p-judul').value,
         deskripsi: document.getElementById('p-desc').value,
         tipe: tipe,
-        kode_paket: isMateri ? '' : document.getElementById('p-kode').value,
+        kode_paket: (isMateri || isSub) ? '' : document.getElementById('p-kode').value,
         kelas_target: document.getElementById('p-kelas').value,
-        durasi_menit: isMateri ? 0 : document.getElementById('p-durasi').value,
-        jumlah_soal: isMateri ? 0 : document.getElementById('p-jumlah').value,
+        durasi_menit: (isMateri || isSub) ? 0 : document.getElementById('p-durasi').value,
+        jumlah_soal: (isMateri || isSub) ? 0 : document.getElementById('p-jumlah').value,
         deadline: isMateri ? '' : (dlRaw ? new Date(dlRaw).toISOString() : ''),
         subtopik: document.getElementById('p-subtopik').value,
         materi_jenis: isMateri ? document.getElementById('p-materi-jenis').value : '',
         materi_url: isMateri ? document.getElementById('p-materi-url').value : '',
         materi_catatan: isMateri ? document.getElementById('p-materi-catatan').value : ''
-      }]);
+      }, subFields)]);
       showToast(res.msg, res.ok ? 'ok' : 'err');
       if (res.ok) { clearPostForm(); loadDashboard(); }
     } catch (err) { showErr(err); }
@@ -3208,7 +3510,7 @@
     if (aPSel) {
       const curP = aPSel.value;
       const posts = Array.isArray(adminData.posts)
-        ? adminData.posts.filter(p => String(p.tipe || '').toLowerCase() !== 'materi')
+        ? adminData.posts.filter(p => !['materi', 'submission'].includes(String(p.tipe || '').toLowerCase()))
         : [];
       const pSig = JSON.stringify(posts.map(p => [String(p.id_post), String(p.tipe || ''), String(p.judul || '')]));
       if (aPSel.dataset.sig !== pSig) {
@@ -3707,10 +4009,11 @@
 
   function buildFilterBarHtml_(posts, activeFilter, clickFnName) {
     const list = Array.isArray(posts) ? posts : [];
-    const counts = { semua: list.length, materi: 0, tugas: 0, ujian: 0 };
+    const counts = { semua: list.length, materi: 0, submission: 0, tugas: 0, ujian: 0 };
     list.forEach(p => {
       const t = String(p.tipe || '').toLowerCase().trim();
       if (t === 'materi') counts.materi++;
+      else if (t === 'submission') counts.submission++;
       else if (t === 'ujian') counts.ujian++;
       else counts.tugas++;
     });
@@ -3718,6 +4021,7 @@
     const items = [
       { key: 'semua',  label: 'Semua' },
       { key: 'materi', label: 'Materi' },
+      { key: 'submission', label: 'Kumpul Tugas' },
       { key: 'tugas',  label: 'Tugas' },
       { key: 'ujian',  label: 'Ujian' }
     ];
@@ -3937,6 +4241,644 @@
   function clearMateriForm_() {
     fillMateriForm_(null);
   }
+
+    // ================== SUBMISSION, KELOMPOK, REVISI & AUTO FOLDER ==================
+  let studentSubmissions = [];
+  let studentClassmates = [];
+  let studentTakenMembers = {};
+  let subPostLookup_ = {};
+  let subKeyBound_ = false;
+  let activeSubAdminPostId_ = '';
+
+  // Sesuaikan 1 fungsi ini dengan helper panggilan Web App Apps Script yang sudah ada di filemu
+    async function submissionApiCall_(action, payload) {
+    if (action === 'submitFile') {
+      return await callServer('apiSubmitFile', [payload]);
+    }
+    if (action === 'gradeSubmission') {
+      return await callServer('apiGradeSubmission', [payload]);
+    }
+    throw new Error('Action submission tidak dikenal: ' + action);
+  }
+
+  function subSafeUrl_(url) {
+    const s = String(url || '').trim();
+    return /^https?:\/\/[^\s<>'"]+$/i.test(s) ? s : '';
+  }
+
+  function formatKb_(kb) {
+    const n = Number(kb) || 0;
+    return n >= 1024 ? (n / 1024).toFixed(2) + ' MB' : n + ' KB';
+  }
+
+  function parseAnggotaClient_(val) {
+    if (Array.isArray(val)) return [...new Set(val.map(x => String(x || '').trim()).filter(Boolean))];
+    const s = String(val || '').trim();
+    if (!s) return [];
+    if (s.charAt(0) === '[') {
+      try {
+        const arr = JSON.parse(s);
+        if (Array.isArray(arr)) return [...new Set(arr.map(x => String(x || '').trim()).filter(Boolean))];
+      } catch (e) {}
+    }
+    return [...new Set(s.split(',').map(x => x.trim()).filter(Boolean))];
+  }
+
+  function isDeadlinePassedClient_(deadlineVal) {
+    if (!deadlineVal) return false;
+    const d = new Date(deadlineVal);
+    return !isNaN(d.getTime()) && Date.now() > d.getTime();
+  }
+
+  function buildSafeDriveFolderUrl_(folderId) {
+    const id = String(folderId || '').trim();
+    if (!/^[A-Za-z0-9_-]{10,}$/.test(id)) return '';
+    return 'https://drive.google.com/drive/folders/' + encodeURIComponent(id);
+  }
+
+  function findMySubmissionForPost_(idPost, subsList) {
+    const me = (typeof currentUser !== 'undefined' && currentUser) ? String(currentUser.nisn || '').trim() : '';
+    const list = Array.isArray(subsList) ? subsList : studentSubmissions;
+    return list.find(s => {
+      if (String(s.id_post) !== String(idPost)) return false;
+      if (String(s.status || 'aktif') !== 'aktif') return false;
+      if (String(s.nisn || '').trim() === me) return true;
+      return parseAnggotaClient_(s.anggota_nisn).includes(me);
+    }) || null;
+  }
+
+  function toggleSubKelompokFields() {
+    const modeEl = document.getElementById('p-mode-tugas');
+    const cfgBox = document.getElementById('sub-kelompok-cfg');
+    if (!modeEl || !cfgBox) return;
+    cfgBox.classList.toggle('hidden', String(modeEl.value || '').toLowerCase() !== 'kelompok');
+  }
+
+  function togglePostMateriFields() {
+    const tipeEl = document.getElementById('p-tipe');
+    if (!tipeEl) return;
+    const t = String(tipeEl.value || '').toLowerCase();
+    const isMateri = t === 'materi';
+    const isSub = t === 'submission';
+
+    const materiBox = document.getElementById('post-materi-fields');
+    const subBox = document.getElementById('post-submission-fields');
+    const quizBox = document.getElementById('post-quiz-fields');
+    if (materiBox) materiBox.classList.toggle('hidden', !isMateri);
+    if (subBox) subBox.classList.toggle('hidden', !isSub);
+    if (quizBox) quizBox.classList.toggle('hidden', isMateri || isSub);
+    if (isSub) toggleSubKelompokFields();
+  }
+
+  function getSubmissionFormPayload_() {
+    const modeEl = document.getElementById('p-mode-tugas');
+    const maxAngEl = document.getElementById('p-max-anggota');
+    const extEl = document.getElementById('p-allowed-ext');
+    const mbEl = document.getElementById('p-max-mb');
+    const mode = modeEl ? modeEl.value : 'individu';
+    return {
+      mode_tugas: mode,
+      max_anggota: mode === 'kelompok' ? (Number(maxAngEl && maxAngEl.value) || 4) : 1,
+      allowed_ext: extEl ? extEl.value : 'pdf,doc,docx,xls,xlsx,ppt,pptx,txt,csv,zip,jpg,jpeg,png,webp',
+      max_file_mb: mbEl ? (Number(mbEl.value) || 8) : 8
+    };
+  }
+
+  function fillSubmissionForm_(p) {
+    const modeEl = document.getElementById('p-mode-tugas');
+    const maxAngEl = document.getElementById('p-max-anggota');
+    const extEl = document.getElementById('p-allowed-ext');
+    const mbEl = document.getElementById('p-max-mb');
+    if (modeEl) modeEl.value = (p && String(p.mode_tugas || '').toLowerCase() === 'kelompok') ? 'kelompok' : 'individu';
+    if (maxAngEl) maxAngEl.value = (p && Number(p.max_anggota) >= 2) ? Number(p.max_anggota) : 4;
+    if (extEl) extEl.value = (p && p.allowed_ext) || 'pdf,doc,docx,xls,xlsx,ppt,pptx,txt,csv,zip,jpg,jpeg,png,webp';
+    if (mbEl) mbEl.value = (p && p.max_file_mb) || 8;
+    togglePostMateriFields();
+    toggleSubKelompokFields();
+  }
+
+  function renderSubmissionCard_(p, mySubsList) {
+    subPostLookup_[String(p.id_post)] = p;
+    const me = (typeof currentUser !== 'undefined' && currentUser) ? String(currentUser.nisn || '').trim() : '';
+    const mine = findMySubmissionForPost_(p.id_post, mySubsList);
+    const isKelompok = String(p.mode_tugas || '').toLowerCase() === 'kelompok';
+    const maxAnggota = isKelompok ? Math.max(2, Number(p.max_anggota) || 4) : 1;
+    const exts = String(p.allowed_ext || 'pdf,doc,docx,xls,xlsx,ppt,pptx,txt,csv,zip,jpg,jpeg,png,webp');
+    const maxMb = Number(p.max_file_mb) || 8;
+    const dlText = p.deadline ? new Date(p.deadline).toLocaleString('id-ID') : 'Tanpa batas waktu';
+    const isPast = isDeadlinePassedClient_(p.deadline);
+    const isOwner = mine && String(mine.nisn || '').trim() === me;
+    const revisiKe = mine ? (Number(mine.revisi_ke) || 0) : 0;
+
+    let statusHtml = '';
+    if (mine) {
+      const isLate = String(mine.ket_waktu || '').toLowerCase() === 'terlambat';
+      const hasNilai = mine.nilai !== '' && mine.nilai !== undefined && mine.nilai !== null;
+      const nilaiHtml = hasNilai
+        ? '<div><strong>Nilai:</strong> <span class="badge badge-ok" style="font-size:12px;">' + esc(String(mine.nilai)) + '</span></div>'
+        : '<div><strong>Nilai:</strong> <em>Menunggu penilaian guru</em></div>';
+      const groupHtml = isKelompok
+        ? '<div><strong>Kelompok:</strong> ' + esc(mine.nama_kelompok || '-') + ' (Perwakilan: ' + esc(mine.nama || '-') + ')</div>' +
+          '<div><strong>Anggota:</strong> ' + esc(mine.anggota_nama || mine.nama || '-') + '</div>'
+        : '';
+      const revHtml = revisiKe > 0
+        ? ' <span class="badge badge-revisi">Revisi #' + revisiKe + '</span>'
+        : '';
+      const updHtml = (revisiKe > 0 && mine.last_updated)
+        ? '<div><strong>Terakhir diperbarui:</strong> ' + esc(new Date(mine.last_updated).toLocaleString('id-ID')) + '</div>'
+        : '';
+      const komHtml = mine.komentar_guru
+        ? '<div class="sub-feedback-callout"><strong>Komentar Guru:</strong><br>' + esc(mine.komentar_guru) + '</div>'
+        : '';
+
+      statusHtml =
+        '<div class="sub-status-box ' + (isLate ? 'late' : 'done') + '">' +
+          '<div><strong>Status:</strong> ' +
+            (isLate ? 'Dikumpulkan (Terlambat)' : 'Selesai Dikumpulkan') +
+            (!isOwner && isKelompok ? ' oleh ' + esc(mine.nama || 'perwakilan') : '') +
+            revHtml +
+          '</div>' +
+          groupHtml +
+          '<div><strong>File:</strong> ' + esc(mine.nama_file || '-') + ' (' + formatKb_(mine.ukuran_kb) + ')</div>' +
+          '<div><strong>Waktu kirim:</strong> ' + esc(mine.timestamp ? new Date(mine.timestamp).toLocaleString('id-ID') : '-') + '</div>' +
+          updHtml +
+          nilaiHtml +
+          komHtml +
+        '</div>';
+    } else {
+      statusHtml = '<div class="sub-status-box"><strong>Status:</strong> Belum mengumpulkan file' +
+        (isKelompok ? ' (cukup 1 perwakilan kelompok yang mengunggah dan mencentang anggota).' : '.') +
+      '</div>';
+    }
+
+    let actionHtml = '';
+    const idAttr = esc(String(p.id_post));
+    if (!mine) {
+      actionHtml =
+        '<button type="button" class="btn btn-sm" style="background:' + (isPast ? '#D97706' : '#7C3AED') + ';" data-id="' + idAttr + '" onclick="openSubUploadModal(this.dataset.id)">' +
+          (isPast ? 'Kumpul Tugas (Terlambat)' : 'Kumpul File Tugas') +
+        '</button>';
+    } else if (isPast) {
+      actionHtml = '<span class="sub-locked-note">Tenggat berakhir — submission tidak dapat diubah lagi.</span>';
+    } else if (isOwner) {
+      actionHtml =
+        '<button type="button" class="btn btn-sm" style="background:#2563EB;" data-id="' + idAttr + '" onclick="openSubUploadModal(this.dataset.id)">' +
+          'Edit / Ganti File' +
+        '</button>';
+    } else {
+      actionHtml = '<span style="font-size:12.5px; color:var(--muted);">Untuk revisi sebelum tenggat, hubungi perwakilan: <strong>' + esc(mine.nama || '-') + '</strong>.</span>';
+    }
+
+    return '<div class="sub-card">' +
+      '<div class="materi-head">' +
+        '<span class="badge badge-submission">KUMPUL TUGAS</span>' +
+        (isKelompok
+          ? '<span class="badge badge-kelompok">KELOMPOK (MAKS ' + maxAnggota + ')</span>'
+          : '<span class="badge badge-gray">INDIVIDU</span>') +
+        '<span class="badge badge-gray">Maks ' + maxMb + ' MB</span>' +
+      '</div>' +
+      '<div class="materi-title">' + esc(p.judul || 'Tugas File') + '</div>' +
+      (p.deskripsi ? '<p class="materi-note">' + esc(p.deskripsi) + '</p>' : '') +
+      '<div style="font-size:12.5px; color:var(--muted); margin-bottom:6px;">' +
+        'Deadline: <strong>' + esc(dlText) + '</strong> • Format: <strong>' + esc(exts) + '</strong>' +
+      '</div>' +
+      statusHtml +
+      '<div class="materi-actions">' + actionHtml + '</div>' +
+    '</div>';
+  }
+
+  function renderSubClassmateCheckboxes_(postId, maxAnggota, preSelectedNisns) {
+    const listEl = document.getElementById('sub-anggota-list');
+    if (!listEl) return;
+    const me = (typeof currentUser !== 'undefined' && currentUser) ? String(currentUser.nisn || '').trim() : '';
+    const takenArr = (studentTakenMembers && Array.isArray(studentTakenMembers[String(postId)]))
+      ? studentTakenMembers[String(postId)].map(x => String(x).trim())
+      : [];
+    const selectedSet = new Set((preSelectedNisns || []).map(x => String(x).trim()));
+
+    const peers = (Array.isArray(studentClassmates) ? studentClassmates : [])
+      .filter(u => String(u.nisn || '').trim() !== me);
+
+    if (peers.length === 0) {
+      listEl.innerHTML = '<div style="padding:10px; font-size:12.5px; color:var(--muted);">Belum ada daftar teman sekelas lain. Kamu tetap bisa mengumpulkan sebagai perwakilan.</div>';
+      updateSubMemberCounter_(maxAnggota);
+      return;
+    }
+
+    listEl.innerHTML = peers.map(u => {
+      const n = String(u.nisn || '').trim();
+      const isChecked = selectedSet.has(n);
+      const isTaken = !isChecked && takenArr.includes(n);
+      return '<label class="sub-member-item' + (isTaken ? ' is-disabled' : '') + '" data-nama="' + esc(String(u.nama || '').toLowerCase()) + '">' +
+        '<input type="checkbox" value="' + esc(n) + '"' +
+          (isChecked ? ' checked' : '') +
+          (isTaken ? ' disabled data-taken="1"' : '') +
+          ' onchange="onSubMemberCheckChange(' + maxAnggota + ', this)">' +
+        '<span>' + esc(u.nama || '-') +
+          (isTaken ? ' <small style="color:#B45309;">(sudah di kelompok lain)</small>' : '') +
+        '</span>' +
+      '</label>';
+    }).join('');
+
+    updateSubMemberCounter_(maxAnggota);
+  }
+
+  function updateSubMemberCounter_(maxAnggota) {
+    const checked = document.querySelectorAll('#sub-anggota-list input[type="checkbox"]:checked').length;
+    const total = 1 + checked;
+    const badge = document.getElementById('sub-member-counter');
+    if (badge) {
+      badge.innerText = total + ' / ' + maxAnggota + ' anggota';
+      badge.className = total >= maxAnggota ? 'badge badge-warn' : 'badge badge-ok';
+    }
+    const allBoxes = document.querySelectorAll('#sub-anggota-list input[type="checkbox"]');
+    allBoxes.forEach(cb => {
+      if (cb.dataset.taken === '1') return;
+      if (!cb.checked) cb.disabled = total >= maxAnggota;
+    });
+  }
+
+  function onSubMemberCheckChange(maxAnggota, cbEl) {
+    const checked = document.querySelectorAll('#sub-anggota-list input[type="checkbox"]:checked').length;
+    if (1 + checked > maxAnggota && cbEl) {
+      cbEl.checked = false;
+      showToast('Maksimal ' + maxAnggota + ' anggota (termasuk kamu).', 'err');
+    }
+    updateSubMemberCounter_(maxAnggota);
+  }
+
+  function filterSubClassmates() {
+    const q = String((document.getElementById('sub-member-search') || {}).value || '').toLowerCase().trim();
+    const rows = document.querySelectorAll('#sub-anggota-list .sub-member-item');
+    rows.forEach(row => {
+      const nm = String(row.dataset.nama || '');
+      row.style.display = (!q || nm.includes(q)) ? 'flex' : 'none';
+    });
+  }
+
+  function openSubUploadModal(idPost) {
+    const p = subPostLookup_[String(idPost)];
+    if (!p) {
+      showToast('Data tugas tidak ditemukan.', 'err');
+      return;
+    }
+
+    const mine = findMySubmissionForPost_(idPost, studentSubmissions);
+    const isPast = isDeadlinePassedClient_(p.deadline);
+    if (mine && isPast) {
+      showToast('Batas waktu sudah lewat. Submission tidak dapat diedit lagi.', 'err');
+      return;
+    }
+
+    const isKelompok = String(p.mode_tugas || '').toLowerCase() === 'kelompok';
+    const maxAnggota = isKelompok ? Math.max(2, Number(p.max_anggota) || 4) : 1;
+
+    document.getElementById('sub-post-id').value = String(p.id_post);
+    document.getElementById('sub-modal-title').innerText = (mine ? 'Edit / Ganti File: ' : 'Kumpul Tugas: ') + (p.judul || '');
+    document.getElementById('sub-modal-meta').innerText =
+      (isKelompok ? 'Kelompok (maks ' + maxAnggota + ') • ' : 'Individu • ') +
+      'Format: ' + String(p.allowed_ext || 'pdf,doc,docx,xls,xlsx,ppt,pptx,zip,jpg,png') +
+      ' • Maks ' + (Number(p.max_file_mb) || 8) + ' MB';
+
+    // Tampilkan komentar guru jika ada saat siswa mau revisi
+    const fbEl = document.getElementById('sub-modal-feedback');
+    if (fbEl) {
+      if (mine && mine.komentar_guru) {
+        fbEl.innerHTML = '<strong>Komentar Guru (sebagai panduan revisi):</strong><br>' + esc(mine.komentar_guru);
+        fbEl.classList.remove('hidden');
+      } else {
+        fbEl.classList.add('hidden');
+      }
+    }
+
+    // Info file lama saat mode edit
+    const curEl = document.getElementById('sub-current-file');
+    const dropLabel = document.getElementById('sub-drop-label');
+    if (curEl) {
+      if (mine) {
+        curEl.innerHTML = '<strong>File saat ini:</strong> ' + esc(mine.nama_file || '-') + ' (' + formatKb_(mine.ukuran_kb) + ')' +
+          '<br><small style="color:var(--muted);">Kosongkan pilihan file di bawah jika hanya ingin mengubah catatan/anggota. Jika memilih file baru, file lama di Drive akan otomatis dihapus dan diganti.</small>';
+        curEl.classList.remove('hidden');
+        if (dropLabel) dropLabel.innerText = 'Ganti dengan file baru (opsional)';
+      } else {
+        curEl.classList.add('hidden');
+        if (dropLabel) dropLabel.innerText = 'Pilih file tugas dari perangkat';
+      }
+    }
+
+    // Bagian kelompok
+    const grpWrap = document.getElementById('sub-kelompok-wrap');
+    if (grpWrap) {
+      if (isKelompok) {
+        grpWrap.classList.remove('hidden');
+        document.getElementById('sub-nama-kelompok').value = (mine && mine.nama_kelompok) || '';
+        document.getElementById('sub-member-search').value = '';
+        const preMembers = mine ? parseAnggotaClient_(mine.anggota_nisn) : [];
+        renderSubClassmateCheckboxes_(p.id_post, maxAnggota, preMembers);
+      } else {
+        grpWrap.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('sub-file-input').value = '';
+    document.getElementById('sub-file-info').innerText = mine
+      ? 'Tidak ada file baru dipilih (file lama tetap dipakai).'
+      : 'Belum ada file dipilih.';
+    document.getElementById('sub-catatan').value = (mine && mine.catatan_siswa) || '';
+
+    const btn = document.getElementById('sub-submit-btn');
+    btn.disabled = false;
+    btn.innerText = mine ? 'Simpan Perubahan' : 'Unggah & Kumpulkan';
+
+    document.getElementById('sub-upload-overlay').classList.remove('hidden');
+    bindSubKey_();
+  }
+
+  function onSubFilePicked() {
+    const postId = document.getElementById('sub-post-id').value;
+    const mine = findMySubmissionForPost_(postId, studentSubmissions);
+    const inp = document.getElementById('sub-file-input');
+    const info = document.getElementById('sub-file-info');
+    if (!inp || !inp.files || !inp.files[0]) {
+      if (info) info.innerText = mine
+        ? 'Tidak ada file baru dipilih (file lama tetap dipakai).'
+        : 'Belum ada file dipilih.';
+      return;
+    }
+    const f = inp.files[0];
+    const mb = (f.size / (1024 * 1024)).toFixed(2);
+    if (info) {
+      info.innerText = 'Dipilih: ' + f.name + ' (' + mb + ' MB)' +
+        (mine ? ' — file lama akan dihapus & diganti.' : '');
+    }
+  }
+
+  function closeSubUploadModal() {
+    const el = document.getElementById('sub-upload-overlay');
+    if (el) el.classList.add('hidden');
+    unbindSubKeyIfIdle_();
+  }
+
+  async function sendSubmissionPayload_(postId, payload, btn, idleLabel) {
+    try {
+      const res = await submissionApiCall_('submitFile', payload);
+      if (!res || !res.ok) {
+        showToast((res && res.msg) || 'Gagal menyimpan submission.', 'err');
+        btn.disabled = false;
+        btn.innerText = idleLabel;
+        return;
+      }
+      if (res.submission) {
+        studentSubmissions = studentSubmissions.filter(s =>
+          !(String(s.id_post) === String(postId) && String(s.status || 'aktif') === 'aktif')
+        );
+        studentSubmissions.push(res.submission);
+      }
+      showToast(res.msg || 'Berhasil disimpan!', 'ok');
+      closeSubUploadModal();
+      if (typeof renderStudentPosts === 'function') renderStudentPosts();
+      else if (typeof loadDashboard === 'function') loadDashboard();
+    } catch (err) {
+      showToast('Error: ' + err.message, 'err');
+      btn.disabled = false;
+      btn.innerText = idleLabel;
+    }
+  }
+
+  function submitStudentFile() {
+    const postId = document.getElementById('sub-post-id').value;
+    const p = subPostLookup_[String(postId)];
+    const inp = document.getElementById('sub-file-input');
+    const btn = document.getElementById('sub-submit-btn');
+    if (!p) return;
+
+    const mine = findMySubmissionForPost_(postId, studentSubmissions);
+    const isEdit = Boolean(mine);
+    const idleLabel = isEdit ? 'Simpan Perubahan' : 'Unggah & Kumpulkan';
+    const isKelompok = String(p.mode_tugas || '').toLowerCase() === 'kelompok';
+    const maxAnggota = isKelompok ? Math.max(2, Number(p.max_anggota) || 4) : 1;
+
+    const nisn = (typeof currentUser !== 'undefined' && currentUser) ? String(currentUser.nisn || '').trim() : '';
+    if (!nisn) {
+      showToast('Sesi login siswa tidak ditemukan.', 'err');
+      return;
+    }
+
+    let namaKelompok = '';
+    let anggotaNisn = [];
+    if (isKelompok) {
+      namaKelompok = String(document.getElementById('sub-nama-kelompok').value || '').trim();
+      if (!namaKelompok) {
+        showToast('Isi Nama Kelompok terlebih dahulu.', 'err');
+        return;
+      }
+      document.querySelectorAll('#sub-anggota-list input[type="checkbox"]:checked').forEach(cb => {
+        anggotaNisn.push(String(cb.value).trim());
+      });
+      if (1 + anggotaNisn.length > maxAnggota) {
+        showToast('Jumlah anggota melebihi batas ' + maxAnggota + ' orang.', 'err');
+        return;
+      }
+    }
+
+    const file = (inp && inp.files && inp.files[0]) ? inp.files[0] : null;
+    if (!isEdit && !file) {
+      showToast('Pilih file tugas terlebih dahulu.', 'err');
+      return;
+    }
+
+    const basePayload = {
+      nisn: nisn,
+      id_post: String(postId),
+      nama_kelompok: namaKelompok,
+      anggota_nisn: anggotaNisn,
+      catatan_siswa: document.getElementById('sub-catatan').value || ''
+    };
+
+    // Edit tanpa ganti file
+    if (!file) {
+      btn.disabled = true;
+      btn.innerText = 'Menyimpan perubahan...';
+      sendSubmissionPayload_(postId, basePayload, btn, idleLabel);
+      return;
+    }
+
+    const allowed = String(p.allowed_ext || 'pdf,doc,docx,xls,xlsx,ppt,pptx,txt,csv,zip,jpg,jpeg,png,webp')
+      .split(',').map(x => x.trim().toLowerCase().replace(/^\./, '')).filter(Boolean);
+    const extIdx = file.name.lastIndexOf('.');
+    const ext = extIdx >= 0 ? file.name.slice(extIdx + 1).toLowerCase() : '';
+    if (!ext || !allowed.includes(ext)) {
+      showToast('Format .' + (ext || '?') + ' tidak diizinkan.', 'err');
+      return;
+    }
+
+    const maxMb = Math.min(10, Math.max(1, Number(p.max_file_mb) || 8));
+    if (file.size > maxMb * 1024 * 1024) {
+      showToast('Ukuran file melebihi batas ' + maxMb + ' MB.', 'err');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerText = isEdit ? 'Mengganti file di Drive...' : 'Mengunggah ke Drive...';
+
+    const reader = new FileReader();
+    reader.onerror = () => {
+      btn.disabled = false;
+      btn.innerText = idleLabel;
+      showToast('Gagal membaca file dari perangkat.', 'err');
+    };
+    reader.onload = () => {
+      sendSubmissionPayload_(postId, Object.assign({}, basePayload, {
+        nama_file: file.name,
+        mime_type: file.type || 'application/octet-stream',
+        file_base64: String(reader.result || '')
+      }), btn, idleLabel);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function openSubAdminModal(idPost) {
+    activeSubAdminPostId_ = String(idPost || '');
+    const p = (typeof adminData !== 'undefined' && adminData && Array.isArray(adminData.posts))
+      ? adminData.posts.find(x => String(x.id_post) === activeSubAdminPostId_)
+      : null;
+    if (!p) {
+      showToast('Postingan tidak ditemukan.', 'err');
+      return;
+    }
+
+    const isKelompok = String(p.mode_tugas || '').toLowerCase() === 'kelompok';
+    document.getElementById('sub-admin-title').innerText = p.judul || 'Rekap Kumpul Tugas';
+    document.getElementById('sub-admin-meta').innerText =
+      'Kelas: ' + (p.kelas || 'SEMUA') +
+      ' • Mode: ' + (isKelompok ? 'Kelompok (maks ' + (Number(p.max_anggota) || 4) + ')' : 'Individu');
+
+    const folderBtn = document.getElementById('sub-admin-folder-btn');
+    const folderUrl = buildSafeDriveFolderUrl_(p.folder_id);
+    if (folderBtn) {
+      if (folderUrl) {
+        folderBtn.href = folderUrl;
+        folderBtn.classList.remove('hidden');
+      } else {
+        folderBtn.href = '#';
+        folderBtn.classList.add('hidden');
+      }
+    }
+
+    const subs = ((adminData && adminData.submissions) || []).filter(s =>
+      String(s.id_post) === activeSubAdminPostId_ && String(s.status || 'aktif') === 'aktif'
+    );
+    const totalSiswa = subs.reduce((acc, s) => acc + Math.max(1, parseAnggotaClient_(s.anggota_nisn).length), 0);
+    const lateCount = subs.filter(s => String(s.ket_waktu || '').toLowerCase() === 'terlambat').length;
+    const gradedCount = subs.filter(s => s.nilai !== '' && s.nilai !== undefined && s.nilai !== null).length;
+
+    document.getElementById('sub-admin-stats').innerHTML =
+      '<div class="kpi"><div class="num">' + subs.length + '</div><div class="lbl">' + (isKelompok ? 'Kelompok' : 'File Terkumpul') + '</div></div>' +
+      (isKelompok ? '<div class="kpi"><div class="num">' + totalSiswa + '</div><div class="lbl">Siswa Tercakup</div></div>' : '') +
+      '<div class="kpi"><div class="num" style="color:var(--ok);">' + gradedCount + '</div><div class="lbl">Sudah Dinilai</div></div>' +
+      '<div class="kpi"><div class="num" style="color:var(--danger);">' + lateCount + '</div><div class="lbl">Terlambat</div></div>';
+
+    const bodyEl = document.getElementById('sub-admin-body');
+    if (subs.length === 0) {
+      bodyEl.innerHTML = '<p style="color:var(--muted); margin:8px 0;">Belum ada siswa yang mengumpulkan file.</p>';
+    } else {
+      bodyEl.innerHTML =
+        '<table><thead><tr>' +
+          '<th>' + (isKelompok ? 'Kelompok & Anggota' : 'Siswa') + '</th>' +
+          '<th>File</th><th>Waktu & Revisi</th><th>Catatan Siswa</th><th>Nilai & Komentar</th>' +
+        '</tr></thead><tbody>' +
+        subs.map(s => {
+          const safeUrl = subSafeUrl_(s.file_url);
+          const idAttr = esc(String(s.id_submission));
+          const rev = Number(s.revisi_ke) || 0;
+          const identitasHtml = isKelompok
+            ? '<span class="badge badge-kelompok">KELOMPOK</span> <strong>' + esc(s.nama_kelompok || '-') + '</strong>' +
+              '<br><small>Perwakilan: <strong>' + esc(s.nama || '-') + '</strong> (' + esc(s.kelas || '-') + ')</small>' +
+              '<br><small style="color:var(--muted);">Anggota: ' + esc(s.anggota_nama || s.nama || '-') + '</small>'
+            : '<strong>' + esc(s.nama || '-') + '</strong><br><small style="color:var(--muted);">' + esc(s.kelas || '-') + ' • ' + esc(s.nisn || '-') + '</small>';
+
+          return '<tr>' +
+            '<td style="min-width:170px;">' + identitasHtml + '</td>' +
+            '<td>' +
+              (safeUrl ? '<a href="' + esc(safeUrl) + '" target="_blank" rel="noopener noreferrer" style="font-weight:700;">' + esc(s.nama_file || 'Buka File') + '</a>' : esc(s.nama_file || '-')) +
+              '<br><small style="color:var(--muted);">' + formatKb_(s.ukuran_kb) + '</small>' +
+            '</td>' +
+            '<td>' + esc(s.timestamp ? new Date(s.timestamp).toLocaleString('id-ID') : '-') +
+              '<br><span class="badge ' + (s.ket_waktu === 'terlambat' ? 'badge-warn' : 'badge-ok') + '">' + esc(s.ket_waktu || 'tepat') + '</span>' +
+              (rev > 0 ? ' <span class="badge badge-revisi">Revisi #' + rev + '</span><br><small style="color:var(--muted);">Update: ' + esc(s.last_updated ? new Date(s.last_updated).toLocaleString('id-ID') : '-') + '</small>' : '') +
+            '</td>' +
+            '<td>' + esc(s.catatan_siswa || '-') + '</td>' +
+            '<td style="min-width:215px;">' +
+              '<div style="display:flex; gap:6px; margin-bottom:5px;">' +
+                '<input type="number" min="0" max="100" id="gr-n-' + idAttr + '" value="' + esc(String(s.nilai !== undefined && s.nilai !== null ? s.nilai : '')) + '" placeholder="0-100" style="width:76px; padding:5px 7px;">' +
+                '<button type="button" class="btn btn-sm btn-ok" data-sub="' + idAttr + '" onclick="saveSubGrade(this.dataset.sub)">Simpan</button>' +
+              '</div>' +
+              '<input id="gr-k-' + idAttr + '" value="' + esc(String(s.komentar_guru || '')) + '" placeholder="Komentar / revisi guru..." style="width:100%; padding:5px 7px; font-size:12px;">' +
+            '</td>' +
+          '</tr>';
+        }).join('') +
+        '</tbody></table>';
+    }
+
+    document.getElementById('sub-admin-overlay').classList.remove('hidden');
+    bindSubKey_();
+  }
+
+  async function saveSubGrade(subId) {
+    const nilaiEl = document.getElementById('gr-n-' + subId);
+    const komEl = document.getElementById('gr-k-' + subId);
+    const nilai = nilaiEl ? nilaiEl.value : '';
+    const komentar = komEl ? komEl.value : '';
+
+    try {
+      const res = await submissionApiCall_('gradeSubmission', {
+        id_submission: String(subId),
+        nilai: nilai,
+        komentar_guru: komentar
+      });
+      if (!res || !res.ok) {
+        showToast((res && res.msg) || 'Gagal menyimpan nilai.', 'err');
+        return;
+      }
+      const row = ((adminData && adminData.submissions) || []).find(s => String(s.id_submission) === String(subId));
+      if (row) {
+        row.nilai = nilai === '' ? '' : Number(nilai);
+        row.komentar_guru = komentar;
+      }
+      showToast('Nilai & komentar tersimpan (otomatis tampil di semua anggota kelompok).', 'ok');
+      openSubAdminModal(activeSubAdminPostId_);
+    } catch (err) {
+      showToast('Error: ' + err.message, 'err');
+    }
+  }
+
+  function closeSubAdminModal() {
+    const el = document.getElementById('sub-admin-overlay');
+    if (el) el.classList.add('hidden');
+    unbindSubKeyIfIdle_();
+  }
+
+  function onSubKeyDown_(e) {
+    if (e.key !== 'Escape') return;
+    closeSubUploadModal();
+    closeSubAdminModal();
+  }
+  function bindSubKey_() {
+    if (subKeyBound_) return;
+    subKeyBound_ = true;
+    document.addEventListener('keydown', onSubKeyDown_);
+  }
+  function unbindSubKeyIfIdle_() {
+    const u = document.getElementById('sub-upload-overlay');
+    const a = document.getElementById('sub-admin-overlay');
+    const anyOpen = (u && !u.classList.contains('hidden')) || (a && !a.classList.contains('hidden'));
+    if (!anyOpen && subKeyBound_) {
+      subKeyBound_ = false;
+      document.removeEventListener('keydown', onSubKeyDown_);
+    }
+  }
+
+  
 </script>
   <div id="materi-preview-overlay" class="hidden" onclick="if (event.target === this) closeMateriPreview()">
   <div class="mp-box">
