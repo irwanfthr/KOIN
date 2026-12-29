@@ -1332,7 +1332,7 @@
       </div>
     </div>
 
-    <!-- Khusus Tugas / Ujian (otomatis sembunyi saat pilih Materi) -->
+        <!-- Khusus Tugas / Ujian (otomatis sembunyi saat pilih Materi / Kumpul Tugas) -->
     <div id="post-quiz-fields">
       <div class="grid-3">
         <div>
@@ -1348,7 +1348,34 @@
           <input id="p-jumlah" type="number" min="0" value="0">
         </div>
       </div>
-      <label>Deadline (khusus untuk potongan terlambat Tugas)</label>
+    </div>
+
+        <!-- Khusus Kumpul Tugas / File -->
+    <div id="post-submission-fields" class="hidden">
+      <div class="grid-3">
+        <div>
+          <label>Mode Pengumpulan</label>
+          <select id="p-mode-tugas" onchange="toggleSubKelompokFields()">
+            <option value="individu">Individu</option>
+            <option value="kelompok">Kelompok</option>
+          </select>
+        </div>
+        <div id="sub-kelompok-cfg" class="hidden">
+          <label>Maks. Anggota Kelompok</label>
+          <input id="p-max-anggota" type="number" min="2" max="20" value="4">
+        </div>
+        <div>
+          <label>Maks. Ukuran File (MB)</label>
+          <input id="p-max-mb" type="number" min="1" value="8">
+        </div>
+      </div>
+      <label>Ekstensi File Diizinkan (pisahkan koma)</label>
+      <input id="p-allowed-ext" value="pdf,doc,docx,xls,xlsx,ppt,pptx,txt,csv,zip,jpg,jpeg,png,webp">
+    </div>
+
+    <!-- Deadline (tampil untuk Tugas, Ujian, dan Kumpul Tugas; sembunyi saat Materi) -->
+    <div id="post-deadline-field">
+      <label>Deadline (batas akhir / potongan terlambat)</label>
       <input id="p-deadline" type="datetime-local">
     </div>
 
@@ -4204,6 +4231,8 @@
 
   function togglePostMateriFields() {
     const tipeEl = document.getElementById('p-tipe');
+    const deadlineBox = document.getElementById('post-deadline-field');
+    if (deadlineBox) deadlineBox.classList.toggle('hidden', isMateri);
     const materiBox = document.getElementById('post-materi-fields');
     const quizBox = document.getElementById('post-quiz-fields');
     if (!tipeEl || !materiBox) return;
@@ -4339,7 +4368,7 @@
     return {
       mode_tugas: mode,
       max_anggota: mode === 'kelompok' ? (Number(maxAngEl && maxAngEl.value) || 4) : 1,
-      allowed_ext: extEl ? extEl.value : 'pdf,doc,docx,xls,xlsx,ppt,pptx,txt,csv,zip,jpg,jpeg,png,webp',
+      allowed_ext: extEl ? extEl.value : 'pdf,doc,docx,xls,xlsx,ppt,pptx,txt,csv,zip,jpg,jpeg,png',
       max_file_mb: mbEl ? (Number(mbEl.value) || 8) : 8
     };
   }
