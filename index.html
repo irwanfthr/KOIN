@@ -1764,7 +1764,7 @@
 <div id="toast" class="hidden"></div>
 
 <script>
-  // URL Web App Apps Script (ganti HANYA jika kamu membuat deployment baru dengan URL berbeda)
+  // URL Web App Apps Script
   const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwjKgmbq4_R6Xs9WToJvNm10hKDgu-__V3K9mCniFWNaBzMB6GBns9Y9t9hJNbMyj-7/exec';
 
   let currentUser = null;
@@ -2292,7 +2292,16 @@
     });
   }
 
-  // ================== QUIZ & ANTI-CURANG ==================
+    // ================== QUIZ & ANTI-CURANG (TERGABUNG) ==================
+  let quizWmObserver_ = null;
+
+  function stopQuizWatermarkGuard_() {
+    if (quizWmObserver_) {
+      quizWmObserver_.disconnect();
+      quizWmObserver_ = null;
+    }
+  }
+
   async function startQuiz(idPost) {
     unlockAudio();
     if (isSplitScreenLikely()) {
@@ -2312,6 +2321,9 @@
         return;
       }
       activeQuiz = res.post;
+      if (res.resume_warning) {
+        showToast(res.resume_warning, 'warn');
+      }
       quizSoal = res.soal;
       qIndex = 0;
       answers = loadDraftAnswers(idPost);
@@ -2372,12 +2384,40 @@
   }
 
   function buildWatermark() {
+    stopQuizWatermarkGuard_();
     const wm = document.getElementById('quiz-watermark');
-    if (activeQuiz && activeQuiz.tipe === 'ujian') {
-      const txt = esc(currentUser.nisn + ' • ' + currentUser.nama + ' • ' + currentUser.kelas);
-      wm.innerHTML = Array(18).fill('<div class="watermark-item">' + txt + '</div>').join('');
+    if (!wm) return;
+
+    if (activeQuiz && activeQuiz.tipe === 'ujian' && currentUser) {
+      const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      const txt = esc(
+        [currentUser.nisn, currentUser.nama, currentUser.kelas, jam].filter(Boolean).join(' • ')
+      );
+
+      const cols = Math.max(3, Math.ceil((window.innerWidth || 360) / 220));
+      const rows = Math.max(4, Math.ceil((window.innerHeight || 640) / 150));
+      const totalItems = Math.min(60, (cols + 1) * (rows + 1));
+
+      wm.innerHTML = Array(totalItems)
+        .fill('<div class="watermark-item">' + txt + '</div>')
+        .join('');
       wm.classList.remove('hidden');
+
+      quizWmObserver_ = new MutationObserver(() => {
+        if (!isQuizActive || !activeQuiz || activeQuiz.tipe !== 'ujian') return;
+        const cur = document.getElementById('quiz-watermark');
+        if (!cur || cur.classList.contains('hidden') || cur.children.length === 0) {
+          buildWatermark();
+        }
+      });
+      quizWmObserver_.observe(wm, {
+        attributes: true,
+        childList: true,
+        subtree: true,
+        attributeFilter: ['class', 'style', 'hidden']
+      });
     } else {
+      wm.innerHTML = '';
       wm.classList.add('hidden');
     }
   }
@@ -2462,6 +2502,7 @@
     const payloadAnswers = Object.assign({}, answers);
 
     isQuizActive = false;
+    stopQuizWatermarkGuard_();
     clearAllTimers();
     unbindAntiCheat();
     closeImgZoom();
@@ -2502,8 +2543,7 @@
     loadDashboard();
   }
 
-    function isSplitScreenLikely() {
-    // Hindari salah deteksi ketika keyboard HP sedang muncul pada input teks
+  function isSplitScreenLikely() {
     const activeTag = (document.activeElement && document.activeElement.tagName) || '';
     if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') {
       return false;
@@ -2523,17 +2563,14 @@
 
     if (!sw || !sh) return false;
 
-    // Sesuaikan orientasi (iOS Safari kadang tetap melapor screen dalam ukuran portrait saat landscape)
     if (isMobile && ((iw > ih && sh > sw) || (ih > iw && sw > sh))) {
       const tmp = sw; sw = sh; sh = tmp;
     }
 
     if (isMobile) {
-      // Beri ruang untuk status bar & address bar browser HP/tablet
       return (iw / sw) < 0.72 || (ih / sh) < 0.62;
     }
 
-    // Desktop / laptop: tangkap jendela setengah layar atau DevTools yang terbuka di samping
     return (iw / sw) < 0.75 || (ih / sh) < 0.65;
   }
 
@@ -2547,52 +2584,6 @@
     }
   }
 
-  // Event anti-curang
-
-    function isSplitScreenLikely() {
-    // Hindari salah deteksi ketika keyboard HP sedang muncul pada input teks
-    const activeTag = (document.activeElement && document.activeElement.tagName) || '';
-    if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') {
-      return false;
-    }
-
-    const iw = window.innerWidth || document.documentElement.clientWidth || 0;
-    const ih = window.innerHeight || document.documentElement.clientHeight || 0;
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-      (navigator.maxTouchPoints > 1 && Math.min(window.screen.width || 9999, window.screen.height || 9999) <= 1366);
-
-    let sw = isMobile
-      ? (window.screen.width || window.screen.availWidth || 0)
-      : (window.screen.availWidth || window.screen.width || 0);
-    let sh = isMobile
-      ? (window.screen.height || window.screen.availHeight || 0)
-      : (window.screen.availHeight || window.screen.height || 0);
-
-    if (!sw || !sh) return false;
-
-    // Sesuaikan orientasi (iOS Safari kadang tetap melapor screen dalam ukuran portrait saat landscape)
-    if (isMobile && ((iw > ih && sh > sw) || (ih > iw && sw > sh))) {
-      const tmp = sw; sw = sh; sh = tmp;
-    }
-
-    if (isMobile) {
-      // Beri ruang untuk status bar & address bar browser HP/tablet
-      return (iw / sw) < 0.72 || (ih / sh) < 0.62;
-    }
-
-    // Desktop / laptop: tangkap jendela setengah layar atau DevTools yang terbuka di samping
-    return (iw / sw) < 0.75 || (ih / sh) < 0.65;
-  }
-
-  function checkSplitScreenViolation() {
-    if (!isQuizActive || !activeQuiz || isLockedNow || isSubmitting || violationDebounce) return;
-    if (Date.now() < quizGraceUntil) return;
-    if (isSplitScreenLikely()) {
-      violationDebounce = true;
-      setTimeout(() => { violationDebounce = false; }, 1200);
-      triggerViolation('Layar terdeteksi split screen / diperkecil');
-    }
-  }
   function onCopyPaste(e) {
     if (isQuizActive && activeQuiz && activeQuiz.tipe === 'ujian') e.preventDefault();
   }
@@ -2636,7 +2627,7 @@
     clearInterval(splitCheckInt);
     splitCheckInt = setInterval(checkSplitScreenViolation, 2000);
   }
-  
+
   function unbindAntiCheat() {
     if (!antiCheatBound) return;
     antiCheatBound = false;
@@ -2653,7 +2644,7 @@
     }
     clearInterval(splitCheckInt);
   }
-  
+
   function triggerViolation(reason) {
     if (!isQuizActive || !activeQuiz) return;
     const isUjian = activeQuiz.tipe === 'ujian';
@@ -4906,9 +4897,8 @@
       document.removeEventListener('keydown', onSubKeyDown_);
     }
   }
-
-  
 </script>
+  
   <div id="materi-preview-overlay" class="hidden" onclick="if (event.target === this) closeMateriPreview()">
   <div class="mp-box">
     <div class="mp-head">
