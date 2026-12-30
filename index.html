@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <meta name="theme-color" content="#0097B2">
-  <title>KOIN - Kelas Online Informatika</title>
+  <title>KOIN</title>
   <link rel="icon" type="image/png" href="./koin-biru.png">
   <link rel="shortcut icon" href="./koin-biru.png">
   <link rel="apple-touch-icon" href="./koin-biru.png">
@@ -1233,7 +1233,7 @@
     </div>
     <button class="btn btn-white" onclick="loadDashboard()">Muat Ulang</button>
   </div>
-  <h3 style="margin:0 0 12px; color:var(--primary-dark); font-size:17px;">Daftar Tugas & Ujian</h3>
+  <h3 style="margin:0 0 12px; color:var(--primary-dark); font-size:17px;">Daftar Postingan</h3>
   <div id="student-filter-bar" class="post-filter-bar"></div>
   <div id="siswa-posts"></div>
 </div>
@@ -1292,7 +1292,7 @@
   </div>
 
   <div class="tab-bar">
-    <button class="tab-btn active" data-tab="tab-posts" onclick="showAdminTab('tab-posts', this)">Tugas & Ujian</button>
+    <button class="tab-btn active" data-tab="tab-posts" onclick="showAdminTab('tab-posts', this)">Postingan Kelas</button>
     <button class="tab-btn" data-tab="tab-soal" onclick="showAdminTab('tab-soal', this)">Bank Soal</button>
     <button class="tab-btn" data-tab="tab-users" onclick="showAdminTab('tab-users', this)">Data Siswa</button>
     <button class="tab-btn" data-tab="tab-nilai" onclick="showAdminTab('tab-nilai', this)">Nilai & Progres</button>
@@ -1514,7 +1514,7 @@
     <h3 id="u-form-title" style="margin-top:0;">Tambah / Edit User</h3>
     <input type="hidden" id="u-nisn-orig">
     <div class="grid-4">
-      <div><label>NISN / Username</label><input id="u-nisn" placeholder="Nomor NISN"></div>
+      <div><label>Username</label><input id="u-nisn" placeholder="Nomor NISN"></div>
       <div><label>Nama Lengkap</label><input id="u-nama" placeholder="Nama lengkap"></div>
       <div><label>Kelas</label><input id="u-kelas" placeholder="Mis: X-1"></div>
       <div>
@@ -2095,7 +2095,7 @@
     errEl.innerText = '';
 
     if (!nisn || !pass) {
-      errEl.innerText = 'Isi NISN / Username dan Password terlebih dahulu.';
+      errEl.innerText = 'Isi Username dan Password terlebih dahulu.';
       return;
     }
 
